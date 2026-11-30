@@ -70,9 +70,14 @@ fetching a search hit with `get_post`.
 
 ### Token handling
 
-- Load the long-lived token from env/config.
+- Load the long-lived token from env/config. A refreshed token is stored in
+  `THREADS_TOKEN_FILE` with a hash of the configured token it came from, and
+  ignored when the configured token changes.
+- Send the token as an `Authorization: Bearer` header, so it is not in URLs.
+  `/debug_token` and `/refresh_access_token` still take one as a parameter.
 - On startup and once a day: if the token is more than 24 h old and close
   to expiry (for example 7 days left), refresh it and persist the new one.
+  `/debug_token` gives the age and expiry.
 - The refresh and exchange endpoints are unversioned
   (`/refresh_access_token`, `/access_token`). Do not append them to
   `THREADS_API_BASE`, which includes `/v1.0`.
@@ -87,6 +92,9 @@ fetching a search hit with `get_post`.
   `paging.next` and `paging.previous` URLs can include the access token.
   Return cursors only, and build every request URL in the server.
 - Remove tokens from errors and logs, including any request URLs in them.
+- `threadsGet` reduces every `paging` object to `{after}`, only when `next` is
+  set, and `withErrorHandling` removes known secrets from all output.
+- Map errors by `error.code`, not by HTTP status.
 - Treat `paging` as optional. `/{media-id}` has no `data` wrapper.
 - Read insights by `name`. Account insights come as either `values` or
   `total_value`, and page by date range instead of cursor.

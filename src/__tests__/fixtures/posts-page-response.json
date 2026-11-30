@@ -1,0 +1,16 @@
+{
+  "data": [
+    {
+      "id": "10000000000000001",
+      "text": "Hello",
+      "timestamp": "2026-01-01T12:00:00+0000",
+      "permalink": "https://www.threads.com/@example/post/abc",
+      "children": { "data": [], "paging": { "next": "https://graph.threads.net/v1.0/x?access_token=TEST-TOKEN-123456" } }
+    }
+  ],
+  "paging": {
+    "cursors": { "before": "CURSOR_B", "after": "CURSOR_A" },
+    "previous": "https://graph.threads.net/v1.0/me/threads?access_token=TEST-TOKEN-123456&before=CURSOR_B",
+    "next": "https://graph.threads.net/v1.0/me/threads?access_token=TEST-TOKEN-123456&after=CURSOR_A"
+  }
+}
