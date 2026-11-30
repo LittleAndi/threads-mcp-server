@@ -51,8 +51,9 @@ Explorer or with this server and a real token:
 1. Go through each item marked *unverified* in this file. Search the docs
    for it, read the page, and either clear the marker with a link to the
    page or correct the entry.
-2. Answer the App Review open questions with `devtools_app_review` before
-   starting the review.
+2. Check the App Review state with `devtools_app_review` before starting the
+   review. Its results can contradict each other, see
+   [App Review results](#can-an-individual-developer-get-approved).
 3. For everything it cannot cover, test live and record the result here.
 4. Do not copy app IDs, business IDs or tokens from tool output into the repo.
 
@@ -79,9 +80,11 @@ Explorer or with this server and a real token:
 - App Review needs a screencast, a hosted privacy policy and terms of
   service, and is done per permission. Third-party reports put it at about
   2–7 working days per permission, with first-round rejections common.
-- **Business verification is required** for `threads_keyword_search`, so by
-  Meta's current rules an individual developer without a verified business
-  cannot get it approved. See [below](#can-an-individual-developer-get-approved).
+- **Business verification:** Meta's docs say advanced access to
+  `threads_keyword_search`, `threads_profile_discovery` and `threads_basic`
+  requires it, so an unverified individual developer should not expect
+  approval. Not tested by a review. See
+  [below](#can-an-individual-developer-get-approved).
 - Profile discovery only works for public profiles with at least 100 followers
   (lowered from 1,000 on 2025-11-20, see the changelog), and is limited
   to 1,000 requests per user per rolling 24 h. See [Threads profiles](https://developers.facebook.com/documentation/threads/threads-profiles).
@@ -92,7 +95,9 @@ Checked 2026-12-01 with `devtools_app_review` and the official docs. We have
 not submitted the app, so this is not tested by an actual review.
 
 **Short answer: not as an unverified individual.** The app must be connected
-to a business portfolio that has completed Business Verification.
+to a business portfolio that has completed Business Verification. The allowed
+usage and the screencast list (last points below) are possible further
+obstacles.
 
 - `privileges` with `permission` lists the requirements `ONLY_BV` and
   `ACCESS_VERIFICATION` for `threads_keyword_search`,
@@ -112,8 +117,8 @@ to a business portfolio that has completed Business Verification.
   [announcement](https://developers.facebook.com/blog/post/2026/10/09/retiring-access-verification-for-tech-provider-apps/)).
   The tool still lists it. The same announcement keeps Business
   Verification and App Review.
-- No verification is needed while only people with a role on the app use it.
-  That is standard access, which is what the tool reports for us. It does
+- No verification is needed while only people with a role on the app use it
+  (Business Verification page above). That is standard access, which is what the tool reports for us. It does
   **not** open public search: that needs approval
   ([Keyword search](https://developers.facebook.com/documentation/threads/keyword-search)).
 - The [permissions reference](https://developers.facebook.com/documentation/development/permissions)
