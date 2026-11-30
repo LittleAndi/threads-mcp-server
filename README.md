@@ -11,28 +11,31 @@ Threads only lets an app search other people's posts after Meta approves it in *
 | Capability | Before approval | After approval |
 |---|---|---|
 | Keyword search (`threads_keyword_search`) | Your **own** posts only | All public posts |
-| Profile lookup and profile posts (`threads_profile_discovery`) | Posts of accounts added as **testers** only | Public profiles |
+| Profile lookup and profile posts (`threads_profile_discovery`) | Only some official Meta accounts, such as @meta, @threads, @instagram and @facebook | Public profiles with 100+ followers |
+| A single post by someone else (advanced access to `threads_basic`) | Posts by accounts added as **testers** only | Public posts |
 | Your own posts, replies and insights | Works | Works |
 
 So if you run this server with your own Meta app and have not been through App Review, `search_posts` will not find anyone else's posts. This is a Threads platform rule, not a bug in the server. The tool output states which scope was used.
 
-Keyword search is also rate limited to **2,200 queries per user in a rolling 24 hours**, shared across all apps that use the same account. The server never searches in a loop and keeps a local count so you can see how much you have used.
+Keyword search is also rate limited to **2,200 queries per user in a rolling 24 hours**, shared across all apps that use the same account. Queries that return no results do not count. The server never searches in a loop and keeps a local count of its own searches. That count does not include searches made by other apps.
+
+Profile lookup and profile posts have a separate limit of 1,000 requests per user in a rolling 24 hours.
 
 ## Planned tools
 
 | Tool | Description | Works before App Review? |
 |---|---|---|
 | `search_posts` | Keyword or topic-tag search | Own posts only |
-| `get_search_quota` | Search queries used in the last 24 hours | Yes |
-| `get_profile` | Public profile info | Testers only |
-| `get_profile_posts` | Posts of a profile | Testers only |
+| `get_search_quota` | Search queries made by this server in the last 24 hours | Yes |
+| `get_profile` | Public profile info | Official Meta accounts only |
+| `get_profile_posts` | Posts of a profile | Official Meta accounts only |
 | `get_my_posts` | Your own posts | Yes |
-| `get_post` | A single post | Yes |
+| `get_post` | A single post | Own and tester posts only |
 | `get_replies` | Replies to a post | Yes |
 | `get_post_insights` | Metrics for one of your posts | Yes |
 | `get_account_insights` | Metrics for your account | Yes |
 
-Every post in a result includes its `permalink`.
+Every post in a result includes its `permalink` when the API returns one. It is left out for some posts, such as replies by private users.
 
 ## What it will not do
 
@@ -42,7 +45,7 @@ Every post in a result includes its `permalink`.
 ## Setup
 
 1. Create a Meta app with the **Threads use case** at [developers.facebook.com](https://developers.facebook.com/).
-2. Add your Threads account as a tester and generate a long-lived access token.
+2. Add your Threads account as a tester and generate a long-lived access token. The planned tools need `threads_basic`, `threads_read_replies`, `threads_manage_insights`, `threads_keyword_search` and `threads_profile_discovery`.
 3. Copy `.env.example` to `.env` and fill in the values. Keep `.env` out of version control.
 
 Tokens, the app secret and other secrets are only read from the environment. They are never logged or included in tool output.
