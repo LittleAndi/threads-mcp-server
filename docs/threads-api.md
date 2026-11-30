@@ -3,8 +3,11 @@
 Researched 2026-11-24 from Meta's docs. Endpoint names, parameters, limits
 and permissions were checked against the official pages (linked inline) with
 the `meta_devtools` MCP. Anything still marked **(unverified)** needs a live
-call. The docs show example responses and cursor pagination for some
-endpoints, but real responses have not been checked yet.
+call.
+
+**Live results** are from 2026-11-30: Graph API Explorer, app in
+development mode with standard access, calling with the maintainer's own
+account and posts. They are small samples. IDs and text are not recorded here.
 
 Docs: https://developers.facebook.com/documentation/threads
 Changelog: https://developers.facebook.com/documentation/threads/changelog
@@ -24,10 +27,17 @@ Meta account that owns the app.
 | Check the app's use case, settings and compliance | `devtools_app_use_cases`, `devtools_app`, `devtools_compliance` |
 | Watch rate limits, call volume and deprecations | `devtools_api_usage` |
 | Catch API changes | `devtools_api_changelog` |
+| Create an app and add the Threads use case | `devtools_app_create`, `devtools_app_use_cases_manage` |
 
 **What it cannot do**
 
-It has no tool that calls Graph API endpoints such as `/keyword_search`.
+Set up the optional permissions: add them in the App Dashboard under
+**Use cases > Customize**. We found no tool for inviting a Threads tester
+either. In our test, `devtools_app_review` (`privileges` with
+`permission`) showed `standard_access: true` for working permissions, while
+the overall list showed their `grant_status` as `REJECTED`.
+
+It also has no tool that calls Graph API endpoints such as `/keyword_search`.
 Anything about real responses still has to be tested in the Graph API
 Explorer or with this server and a real token:
 
@@ -52,6 +62,9 @@ Explorer or with this server and a real token:
 - Create a Meta app with the **Threads use case**. Use the *Threads* app
   ID and secret, not the Facebook ones.
 - `threads_basic` is required for every call.
+- A Threads tester must accept the invite in Threads under **Account
+  settings > Website permissions**. Before accepting, we got error code
+  1349245 ("The user has not accepted the invite to test the app").
 
 ## The big limitation: App Review
 
@@ -88,13 +101,24 @@ Explorer or with this server and a real token:
 - `owner` is never returned. No engagement counts in search results.
 - Sensitive or offensive keywords return an **empty array**. Report that
   as "possibly filtered", not "no results".
-- Pagination is not documented for this endpoint **(unverified live)**: the
-  [keyword search page](https://developers.facebook.com/documentation/threads/keyword-search) shows no `paging` object in
-  any example response and lists no `before`/`after` parameters. Treat it
-  as a single page of at most `limit` (max 100) results. Whether a
-  `paging` object ever appears is a live-response question for the spike.
-- `GET /me?fields=recently_searched_keywords` returns the user's recent
-  queries as `[{query, timestamp}]` (same page).
+- The [keyword search page](https://developers.facebook.com/documentation/threads/keyword-search)
+  does not document pagination, but **it paginates** (live):
+  - Results are in `data`, with `paging.cursors.before` and `after`.
+  - With `limit=1`, the response had `paging.next`, and passing the
+    `after` cursor returned the next result.
+  - Without `limit`, all 6 matches came back with cursors but no
+    `next`. Cursors alone do not mean there are more results.
+  - Paging backwards with `before` is untested.
+- A search with no matches returned `{"data": []}` with no `paging`. A
+  filtered sensitive keyword has not been tested.
+- Own replies are included (`is_reply: true`). A lowercase query matched
+  `MCP`. It also returned replies that had the term only inside a URL in
+  their text. Why they matched is not established, so do not assume URLs
+  are searched.
+- `GET /me?fields=recently_searched_keywords` returns `{id,
+  recently_searched_keywords: [{query, timestamp}]}`, with Unix seconds
+  (same page; shape confirmed live). Repeated queries are listed
+  separately, oldest first in our sample.
 
 ### Search quota
 
@@ -112,7 +136,11 @@ Explorer or with this server and a real token:
   ([Overview](https://developers.facebook.com/documentation/threads/overview#rate-limiting)),
   which this server does not request. Track usage locally.
   `recently_searched_keywords` might help as a cross-app count
-  **(unverified)**: test whether it is complete and how far back it goes.
+  **(unverified)**. In the live test it showed 4 entries where we counted
+  3 searches with results (one of them a cursor request). The difference
+  is unexplained. A query with no results was not listed. Still untested:
+  searches from other apps, how far back it goes, any size limit, and
+  whether cursor requests count against the quota.
 
 ## Profile discovery
 
@@ -131,8 +159,8 @@ Explorer or with this server and a real token:
 
 ## Own data (works without App Review)
 
-Verified against the official docs on 2026-11-24. Response shapes still
-need a live check.
+Endpoints verified against the official docs on 2026-11-24. See
+[Live response shapes](#live-response-shapes) for what real calls returned.
 
 - `GET /{user-id}/threads?fields=...`: own posts, paginated
   (`paging.cursors.before/after`, `since`, `until`, `limit`). `me` works
@@ -172,6 +200,36 @@ need a live check.
   copyrighted material or a copyright flag.
 - `GET /{user-id}/mentions` needs `threads_manage_mentions`. Private
   users' posts are not returned ([Mentions](https://developers.facebook.com/documentation/threads/threads-mentions)).
+
+## Live response shapes
+
+> **`paging.next` and `paging.previous` are full URLs that can include the
+> access token.** Seen on `/me/threads`. Never return, log or echo them.
+
+- `/me/threads`: `data` array, `paging.cursors` and `paging.next`.
+- `/{media-id}`: a plain object, with no `data` wrapper or `paging`.
+- Post objects: `id` is a string, `timestamp` looks like
+  `2026-01-01T12:00:00+0000`, and all our own posts had a `permalink`.
+  Seen `media_type` values: `TEXT_POST`, `IMAGE`, `CAROUSEL_ALBUM`.
+- `/{media-id}/insights`: `data` array of `{id, name, period, values:
+  [{value}], title, description}` with `period: "lifetime"`. Match on
+  `name`: the `id` ends in `thread_replies` for `replies` and
+  `thread_shares` for `shares`.
+- `/me/threads_insights` (no `since`/`until`):
+  - `views` has `values: [{value, end_time}]`. We got two daily values,
+    with `end_time` at 08:00 UTC.
+  - `likes`, `replies`, `reposts`, `quotes` and `followers_count` have
+    `total_value.value`. All say `period: "day"`; the response does not
+    say which dates a total covers.
+  - `paging` has `previous` and `next` URLs using `since`/`until`, with
+    an `access_token` parameter and no cursors.
+  - Account `replies` was 0 while one of the account's posts showed 1 (a
+    reply by the account itself). The cause is unknown, so do not compare
+    the two directly.
+- `/{media-id}/replies` and `/conversation`: `data` array, cursors and no
+  `next`. `root_post` and `replied_to` are `{id}` objects. With one direct
+  reply, both returned the same result. Nested replies are untested.
+- Not tested live: profile discovery, token exchange and refresh.
 
 ## Tokens
 
