@@ -14,21 +14,40 @@ This server lets an MCP client work with Threads. It has two goals:
 | Tool | Endpoint | Works pre-approval? |
 |---|---|---|
 | `search_posts` | `/keyword_search` | Own posts only |
-| `get_profile` | `/profile_lookup` | Testers only |
-| `get_profile_posts` | `/profile_posts` | Testers only |
+| `get_profile` | `/profile_lookup` | Official Meta accounts only |
+| `get_profile_posts` | `/profile_posts` | Official Meta accounts only |
 | `get_my_posts` | `/me/threads` | Yes |
-| `get_post` | `/{media-id}` | Yes |
+| `get_post` | `/{media-id}` | Own and tester posts only |
 | `get_post_insights` | `/{media-id}/insights` | Yes |
 | `get_account_insights` | `/{user-id}/threads_insights` | Yes |
 | `get_replies` | `/{media-id}/replies` or `/conversation` | Yes |
-| `get_search_quota` | local counter (+ API if available) | Yes |
+| `get_search_quota` | local counter (no quota endpoint) | Yes |
+
+Required permissions: `threads_basic`, `threads_read_replies`
+(`get_replies`), `threads_manage_insights`, `threads_keyword_search` and
+`threads_profile_discovery`.
+
+`get_post` on another user's public post needs advanced access to
+`threads_basic`. Approval of `threads_keyword_search` alone does not cover
+fetching a search hit with `get_post`.
+
+### Profile tool details
+
+- Before approval, only some official Meta accounts work, such as @meta,
+  @threads, @instagram and @facebook. After approval, public profiles with
+  at least 100 followers work. The tool descriptions must say so.
+- Both endpoints have a limit of 1,000 requests per user per rolling 24 h.
+- `likes_count`, `quotes_count`, `reposts_count` and `views_count` cover the
+  past 7 days. `follower_count` is the total.
 
 ### `search_posts` details
 
 - Inputs: `query` (required), `mode` (keyword|tag), `sort` (top|recent),
   `media_type`, `since`, `until`, `author`, `limit` (≤100).
 - Accept `author` with or without a leading `@` and strip it.
-- Accept ISO dates and convert them to Unix time. Validate `since` ≥ 1688540400.
+- Accept ISO dates and convert them to Unix time. Validate `since` ≥ 1688540400,
+  `since` < `until` and `until` ≤ now.
+- No pagination is documented, so return one page. To be checked live (#4).
 - Output: list of `{id, username, text, timestamp, permalink, media_type,
   is_reply, is_quote_post, has_replies}` plus a `meta` block: `scope`
   (`own_posts` | `public`), `quota_used_24h`, `possibly_filtered` (true on
@@ -39,7 +58,9 @@ This server lets an MCP client work with Threads. It has two goals:
 ### Quota tracking
 
 - Log a timestamp for each search that returned results. Report the count
-  over the last 24 h against 2,200.
+  over the last 24 h against 2,200. This misses searches made by other apps.
+  The spike (#4) should test whether `/me?fields=recently_searched_keywords`
+  is complete enough to count those too.
 - Store the log in a small local file (path configurable). No database.
 
 ### Token handling
@@ -47,6 +68,11 @@ This server lets an MCP client work with Threads. It has two goals:
 - Load the long-lived token from env/config.
 - On startup and once a day: if the token is more than 24 h old and close
   to expiry (for example 7 days left), refresh it and persist the new one.
+- The refresh and exchange endpoints are unversioned
+  (`/refresh_access_token`, `/access_token`). Do not append them to
+  `THREADS_API_BASE`, which includes `/v1.0`.
+- Permission grants last 90 days. Refreshing extends them only for public
+  profiles. A private profile has to re-authorise.
 - Error clearly when the token is expired and needs re-authorisation.
   Never print the token.
 

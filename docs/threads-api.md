@@ -3,7 +3,8 @@
 Researched 2026-11-24 from Meta's docs. Endpoint names, parameters, limits
 and permissions were checked against the official pages (linked inline) with
 the `meta_devtools` MCP. Anything still marked **(unverified)** needs a live
-call. Response shapes and pagination behaviour are not covered by the docs.
+call. The docs show example responses and cursor pagination for some
+endpoints, but real responses have not been checked yet.
 
 Docs: https://developers.facebook.com/documentation/threads
 Changelog: https://developers.facebook.com/documentation/threads/changelog
@@ -68,8 +69,8 @@ Explorer or with this server and a real token:
 - **Open question:** whether an individual developer without business
   verification can get `threads_keyword_search` approved.
 - Profile discovery only works for public profiles with at least 100 followers
-  (lowered from 1,000 in April 2026), and is limited to 1,000 requests per
-  user per rolling 24 h. See [Threads profiles](https://developers.facebook.com/documentation/threads/threads-profiles).
+  (lowered from 1,000 on 2025-11-20, see the changelog), and is limited
+  to 1,000 requests per user per rolling 24 h. See [Threads profiles](https://developers.facebook.com/documentation/threads/threads-profiles).
 
 ## Keyword search — `GET /keyword_search`
 
@@ -97,15 +98,19 @@ Explorer or with this server and a real token:
 
 ### Search quota
 
-- **2,200 queries per user, rolling 24 h**, counted across *all apps*
-  (changed 2026-02-13). Older blogs say "500 per 7 days", which is outdated.
+- **2,200 queries per user, rolling 24 h**, counted across *all apps*.
+  Older blogs say "500 per 7 days", which is outdated.
 - Repeat queries count. Queries with no results do not count.
 - No endpoint reports keyword-search quota usage.
   `GET /{user-id}/threads_publishing_limit` has `fields` `quota_usage`,
   `config`, `reply_quota_usage`, `reply_config`, `delete_quota_usage`,
   `delete_config`, `location_search_quota_usage`, `location_search_config`
   and nothing for keyword search
-  ([User reference](https://developers.facebook.com/documentation/threads/reference/user)). Track usage locally.
+  ([User reference](https://developers.facebook.com/documentation/threads/reference/user)).
+  The documented quotas on this endpoint each need a publishing,
+  reply-management, delete or location-tagging permission
+  ([Overview](https://developers.facebook.com/documentation/threads/overview#rate-limiting)),
+  which this server does not request. Track usage locally.
   `recently_searched_keywords` might help as a cross-app count
   **(unverified)**: test whether it is complete and how far back it goes.
 
@@ -119,9 +124,10 @@ Explorer or with this server and a real token:
   [Retrieve user posts](https://developers.facebook.com/documentation/threads/retrieve-and-discover-posts/retrieve-posts).
 - `profile_lookup` fields: `username`, `name`, `profile_picture_url`,
   `biography`, `follower_count`, `likes_count`, `quotes_count`,
-  `reposts_count`, `views_count`, `is_verified`. The counts cover the
-  past 7 days. The doc's example response also shows `replies_count`,
-  which its field table omits.
+  `reposts_count`, `views_count`, `is_verified`. `likes_count`,
+  `quotes_count`, `reposts_count` and `views_count` cover the past 7 days;
+  `follower_count` is the total. The doc's example response also shows
+  `replies_count`, which its field table omits.
 
 ## Own data (works without App Review)
 
@@ -141,19 +147,29 @@ need a live check.
 - `GET /{media-id}/insights?metric=...` (`threads_manage_insights`):
   `views`, `likes`, `replies`, `reposts`, `quotes`, `shares`. `views` and
   `shares` are labelled "in development". Returns an empty array for
-  `REPOST_FACADE` posts. Replies counts exclude nested replies' metrics
+  `REPOST_FACADE` posts. Metrics do not capture nested replies' metrics.
+  The `replies` count is all replies for a root post, but only direct
+  replies if the post is itself a reply
   ([Insights](https://developers.facebook.com/documentation/threads/insights)).
 - `GET /{user-id}/threads_insights?metric=...` (`threads_manage_insights`):
-  `views` (time series), `likes`, `replies`, `reposts`, `quotes`,
+  `views` (profile views, time series), `likes`, `replies` (top-level
+  only), `reposts`, `quotes`,
   `followers_count`, `clicks` (per link), `follower_demographics` (100+
   followers; needs one `breakdown`: `country`, `city`, `age` or `gender`).
   `since`/`until` must be on or after 1712991600. `followers_count` and
-  `follower_demographics` ignore `since`/`until`.
+  `follower_demographics` do not support `since`/`until`. If both are
+  omitted, the range is yesterday through today. The page lists no split
+  between follower and non-follower views.
 - `GET /{media-id}/replies`: top-level replies only. `GET /{media-id}/conversation`:
   all replies flattened, root posts only. Both paginated, with a `reverse`
   parameter (default `true`)
   ([Replies](https://developers.facebook.com/documentation/threads/retrieve-and-manage-replies/replies-and-conversations)).
-  `GET /{user-id}/replies` lists replies a user wrote.
+  `GET /{user-id}/replies` lists replies a user wrote. GET calls to reply
+  endpoints need `threads_read_replies`
+  ([Get started](https://developers.facebook.com/documentation/threads/get-started)).
+  On replies, `username` and `permalink` are only returned for public users
+  and yourself. The docs also say `permalink` is omitted on media with
+  copyrighted material or a copyright flag.
 - `GET /{user-id}/mentions` needs `threads_manage_mentions`. Private
   users' posts are not returned ([Mentions](https://developers.facebook.com/documentation/threads/threads-mentions)).
 
