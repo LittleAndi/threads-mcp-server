@@ -79,11 +79,63 @@ Explorer or with this server and a real token:
 - App Review needs a screencast, a hosted privacy policy and terms of
   service, and is done per permission. Third-party reports put it at about
   2–7 working days per permission, with first-round rejections common.
-- **Open question:** whether an individual developer without business
-  verification can get `threads_keyword_search` approved.
+- **Business verification is required** for `threads_keyword_search`, so by
+  Meta's current rules an individual developer without a verified business
+  cannot get it approved. See [below](#can-an-individual-developer-get-approved).
 - Profile discovery only works for public profiles with at least 100 followers
   (lowered from 1,000 on 2025-11-20, see the changelog), and is limited
   to 1,000 requests per user per rolling 24 h. See [Threads profiles](https://developers.facebook.com/documentation/threads/threads-profiles).
+
+### Can an individual developer get approved?
+
+Checked 2026-12-01 with `devtools_app_review` and the official docs. We have
+not submitted the app, so this is not tested by an actual review.
+
+**Short answer: not as an unverified individual.** The app must be connected
+to a business portfolio that has completed Business Verification.
+
+- `privileges` with `permission` lists the requirements `ONLY_BV` and
+  `ACCESS_VERIFICATION` for `threads_keyword_search`,
+  `threads_profile_discovery` and `threads_basic`. We read `ONLY_BV` as
+  business verification only; we found no doc that defines the code.
+- [Business Verification](https://developers.facebook.com/documentation/development/release/business-verification):
+  apps that request advanced access must be connected to a verified business.
+  The same page also says they "might need to" verify. The
+  [App Review page](https://developers.facebook.com/documentation/resp-plat-initiatives/individual-processes/app-review/content)
+  says the business must be verified to complete App Review.
+- The old individual verification is no substitute. Meta's
+  [2023 announcement](https://developers.facebook.com/blog/post/2023/02/01/developer-platform-requiring-business-verification-for-advanced-access/)
+  says it is no longer accepted for this access. The announcement predates the
+  Threads API.
+- [Access Verification](https://developers.facebook.com/documentation/development/release/access-verification)
+  is no longer required (retired 2026-10-09, see the
+  [announcement](https://developers.facebook.com/blog/post/2026/10/09/retiring-access-verification-for-tech-provider-apps/)).
+  The tool still lists it. The same announcement keeps Business
+  Verification and App Review.
+- No verification is needed while only people with a role on the app use it.
+  That is standard access, which is what the tool reports for us. It does
+  **not** open public search: that needs approval
+  ([Keyword search](https://developers.facebook.com/documentation/threads/keyword-search)).
+- The [permissions reference](https://developers.facebook.com/documentation/development/permissions)
+  describes `threads_keyword_search` as for a business app, to help the user
+  manage their social media presence. It prohibits use in a consumer app. Its
+  screencast list also asks for "the results of the post creation", which this
+  read-only server cannot show.
+
+State of our app: no owning business, and `requirements` returned
+`business_verification_passes: false` and `has_privacy_policy: false`. The
+tool says advanced access must be requested in the App Dashboard
+(`business_use_model`), and that doing so can change how the app is set up.
+
+Tool results not to rely on: `requirements` said a previous submission is in
+review, while `status` said `UNSUBMITTED` and `history` was empty.
+`api_testing` for `threads_keyword_search` showed 0 calls although we had made
+live searches the day before. Neither is explained.
+
+Still **(unverified)**: whether a sole trader, or a person with no registered
+business, can pass Business Verification (start from
+[About Business Verification](https://www.facebook.com/business/help/1095661473946872),
+which we have not read), and whether reviewers accept a read-only personal tool.
 
 ## Keyword search — `GET /keyword_search`
 
