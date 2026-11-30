@@ -43,24 +43,29 @@ fetching a search hit with `get_post`.
 ### `search_posts` details
 
 - Inputs: `query` (required), `mode` (keyword|tag), `sort` (top|recent),
-  `media_type`, `since`, `until`, `author`, `limit` (≤100).
+  `media_type`, `since`, `until`, `author`, `limit` (≤100), `after`
+  (cursor from a previous result).
 - Accept `author` with or without a leading `@` and strip it.
 - Accept ISO dates and convert them to Unix time. Validate `since` ≥ 1688540400,
   `since` < `until` and `until` ≤ now.
-- No pagination is documented, so return one page. To be checked live (#4).
+- Return one page per call. Fetch the next one only when the caller passes
+  `after`, never automatically, since it may count against the quota.
 - Output: list of `{id, username, text, timestamp, permalink, media_type,
   is_reply, is_quote_post, has_replies}` plus a `meta` block: `scope`
   (`own_posts` | `public`), `quota_used_24h`, `possibly_filtered` (true on
-  an empty result).
+  an empty result). Include an `after` cursor only when the response has
+  `paging.next`.
 - Detect the scope from config (`THREADS_SEARCH_SCOPE=own|public`, default
   `own`) so the tool description and output stay honest.
 
 ### Quota tracking
 
-- Log a timestamp for each search that returned results. Report the count
+- Log a timestamp for each `/keyword_search` request that returns results,
+  including `after` pages. Whether pages count against the quota is
+  unknown, and counting too many is safer than too few. Report the count
   over the last 24 h against 2,200. This misses searches made by other apps.
-  The spike (#4) should test whether `/me?fields=recently_searched_keywords`
-  is complete enough to count those too.
+  `/me?fields=recently_searched_keywords` might cover those too, but it is
+  not yet shown to be complete (see the API notes).
 - Store the log in a small local file (path configurable). No database.
 
 ### Token handling
@@ -75,6 +80,16 @@ fetching a search hit with `get_post`.
   profiles. A private profile has to re-authorise.
 - Error clearly when the token is expired and needs re-authorisation.
   Never print the token.
+
+### Response handling
+
+- Build output from selected fields. Never pass through raw responses:
+  `paging.next` and `paging.previous` URLs can include the access token.
+  Return cursors only, and build every request URL in the server.
+- Remove tokens from errors and logs, including any request URLs in them.
+- Treat `paging` as optional. `/{media-id}` has no `data` wrapper.
+- Read insights by `name`. Account insights come as either `values` or
+  `total_value`, and page by date range instead of cursor.
 
 ## Out of scope
 
