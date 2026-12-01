@@ -123,6 +123,8 @@ describe('Threads client', () => {
     expect(apiError.message).not.toContain('OTHERSECRET');
 
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error(`failed https://x/?access_token=${TOKEN}&a=1`)));
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND') }));
+    await expect(threadsGet(['me'])).rejects.toThrow('fetch failed (getaddrinfo ENOTFOUND)');
     const networkError = await failure(threadsGet(['me']));
     expect(networkError.message).toContain('Network error');
     expect(networkError.message).not.toContain(TOKEN);

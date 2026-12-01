@@ -98,10 +98,16 @@ describe('token loader', () => {
     expect(await token.getAccessToken(config)).toBe(config.accessToken);
   });
 
-  it('keeps using the refreshed token when it cannot be stored', async () => {
+  it('keeps using a refreshed token that cannot be stored, and retries saving it', async () => {
     await writeFile(join(dir, 'sub'), 'a file where the directory should be');
     mockApi(closeToExpiry);
     expect(await token.refreshTokenIfNeeded(config, NOW)).toBe('refreshed_not_stored');
     expect(await token.getAccessToken(config)).toBe('NEW-TOKEN-123456');
+
+    mockApi({ is_valid: true, issued_at: NOW, expires_at: NOW + 60 * DAY });
+    expect(await token.refreshTokenIfNeeded(config, NOW)).toBe('refreshed_not_stored');
+    await rm(join(dir, 'sub'));
+    expect(await token.refreshTokenIfNeeded(config, NOW)).toBe('not_needed');
+    expect(await readFile(config.tokenFile, 'utf8')).toContain('NEW-TOKEN-123456');
   });
 });

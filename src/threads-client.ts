@@ -38,8 +38,9 @@ export function stripPagingUrls(value: unknown): unknown {
 }
 
 /**
- * GETs an API path, such as `['me', 'threads']`. Segments are encoded, so IDs
- * from tool input cannot reach another endpoint. Never fetches further pages by itself.
+ * GETs an API path, such as `['me', 'threads']`. Segments are encoded, so they
+ * cannot add to the path, but tools must check that IDs from input are numeric: `me` or
+ * `keyword_search` as an ID would select that endpoint. Never fetches further pages by itself.
  */
 export async function threadsGet<T>(path: readonly string[], params: QueryParams = {}): Promise<T> {
   if (path.length === 0 || path.some(segment => !segment || segment === '.' || segment === '..')) {

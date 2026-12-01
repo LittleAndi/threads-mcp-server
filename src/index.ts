@@ -38,14 +38,13 @@ async function checkToken(): Promise<void> {
 
 // Start the server
 async function main() {
-  loadDotEnv();
-
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error('Threads MCP server running on stdio');
 
   // Start even without valid config, so clients can list the tools. Calls then return the error.
   try {
+    loadDotEnv();
     loadConfig();
   } catch (error) {
     console.error(`Configuration problem: ${safeErrorMessage(error)}`);

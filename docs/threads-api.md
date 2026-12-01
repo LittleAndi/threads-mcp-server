@@ -314,7 +314,7 @@ fbtrace_id}}`. `type` was `OAuthException` or `THApiException`.
   ([errors](https://developers.facebook.com/docs/graph-api/guides/error-handling/),
   [rate limits](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/)):
   1 and 2 temporary, 3, 10 and 200-299 permissions, 4, 17, 32, 341 and 613
-  limits, 102 and 190 token. Whether Threads uses all of them is **(unverified)**.
+  limits, 102 and 190 token, 368 temporarily blocked for policy violations. Whether Threads uses all of them is **(unverified)**.
 - Responses had an `x-business-use-case-usage` or `x-app-usage` header. Not used.
 
 ## Tokens

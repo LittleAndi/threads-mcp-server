@@ -3,12 +3,14 @@
  */
 
 import { homedir } from 'node:os';
-import { join } from 'node:path';
-import { loadEnvFile } from 'node:process';
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseEnv } from 'node:util';
 import { ThreadsClientError } from './errors.js';
 import { registerSecret } from './redact.js';
 
+const PROJECT_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DEFAULT_API_BASE = 'https://graph.threads.net/v1.0';
 
 /** The token is sent to this host, so only the official ones are accepted. */
@@ -24,16 +26,24 @@ export interface Config {
 
 /**
  * Loads `.env` from the project root (not the working directory, which the
- * MCP client picks). Variables that are already set win.
+ * MCP client picks). Variables that are already set win; empty ones count as not set.
  */
-export function loadDotEnv(path = fileURLToPath(new URL('../.env', import.meta.url))): void {
+export function loadDotEnv(path = join(PROJECT_ROOT, '.env')): void {
   try {
-    loadEnvFile(path);
+    for (const [key, value] of Object.entries(parseEnv(readFileSync(path, 'utf8')))) {
+      if (!process.env[key]?.trim()) process.env[key] = value;
+    }
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
       throw new ThreadsClientError('Could not read the .env file.');
     }
   }
+}
+
+/** Expands `~`, and resolves a relative path against the project root instead of the working directory. */
+function parseTokenFile(value: string | undefined): string {
+  if (!value) return join(homedir(), '.threads-mcp-server', 'token.json');
+  return resolve(PROJECT_ROOT, value.replace(/^~(?=[/\\]|$)/, () => homedir()));
 }
 
 function parseApiBase(value: string): string {
@@ -67,6 +77,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     accessToken,
     apiBase: parseApiBase(env.THREADS_API_BASE?.trim() || DEFAULT_API_BASE),
-    tokenFile: env.THREADS_TOKEN_FILE?.trim() || join(homedir(), '.threads-mcp-server', 'token.json'),
+    tokenFile: parseTokenFile(env.THREADS_TOKEN_FILE?.trim()),
   };
 }

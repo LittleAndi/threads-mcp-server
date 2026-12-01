@@ -1,6 +1,6 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { homedir, tmpdir } from 'node:os';
+import { isAbsolute, join, resolve } from 'node:path';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { loadConfig, loadDotEnv } from '../config.js';
 import { redact, redactSecrets } from '../redact.js';
@@ -15,6 +15,13 @@ describe('loadConfig', () => {
     expect(config.accessToken).toBe(TOKEN);
     expect(config.apiBase).toBe('https://graph.threads.net/v1.0');
     expect(config.tokenFile).toMatch(/token\.json$/);
+  });
+
+  it('resolves the token file independently of the working directory', () => {
+    const tokenFile = (value: string) => loadConfig({ THREADS_ACCESS_TOKEN: TOKEN, THREADS_TOKEN_FILE: value }).tokenFile;
+    expect(tokenFile('~/x/token.json')).toBe(join(homedir(), 'x', 'token.json'));
+    expect(tokenFile('x/token.json')).toBe(resolve(import.meta.dirname, '../../x/token.json'));
+    expect(isAbsolute(tokenFile(''))).toBe(true);
   });
 
   it('accepts both official hosts and trims the trailing slash', () => {
@@ -55,6 +62,12 @@ describe('loadDotEnv', () => {
       await writeFile(join(dir, '.env'), 'THREADS_ACCESS_TOKEN=from-file\n');
       loadDotEnv(join(dir, '.env'));
       expect(process.env.THREADS_ACCESS_TOKEN).toBe(TOKEN);
+
+      vi.stubEnv('THREADS_ACCESS_TOKEN', '');
+      loadDotEnv(join(dir, '.env'));
+      expect(process.env.THREADS_ACCESS_TOKEN).toBe('from-file');
+
+      expect(() => loadDotEnv(dir)).toThrow('Could not read the .env file');
     } finally {
       await rm(dir, { recursive: true });
     }

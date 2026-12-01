@@ -65,6 +65,13 @@ function toClientError(error: GraphError, status: number): ThreadsClientError {
   return new ThreadsClientError(`${explain(code, subcode)} (${codes})${detail}`, status, code, subcode);
 }
 
+/** Node's fetch only says "fetch failed"; the reason is in `cause`. */
+function networkError(error: unknown): ThreadsClientError {
+  const cause = error instanceof Error ? error.cause : undefined;
+  const reason = cause instanceof Error ? ` (${safeErrorMessage(cause)})` : '';
+  return new ThreadsClientError(`Network error calling the Threads API: ${safeErrorMessage(error)}${reason}`);
+}
+
 /** GETs a JSON object. The caller is responsible for not passing the raw result on. */
 export async function getJson(url: URL, token?: string): Promise<Record<string, unknown>> {
   let response: Response;
@@ -76,13 +83,14 @@ export async function getJson(url: URL, token?: string): Promise<Record<string, 
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (error) {
-    throw new ThreadsClientError(`Network error calling the Threads API: ${safeErrorMessage(error)}`);
+    throw networkError(error);
   }
 
   let body: unknown;
   try {
     body = await response.json();
-  } catch {
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw networkError(error); // such as a timeout while reading
     // Not the parse error: it can quote the body
     throw new ThreadsClientError(`Threads API returned HTTP ${response.status} without readable JSON.`, response.status);
   }

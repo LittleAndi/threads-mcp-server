@@ -24,8 +24,10 @@ interface StoredToken {
   source: string;
 }
 
-/** A refreshed token that could not be stored, or was stored by this process */
+/** The token refreshed by this process */
 let current: StoredToken | undefined;
+/** True until `current` has been written to the token file */
+let unsaved = false;
 
 function fingerprint(token: string): string {
   return createHash('sha256').update(token).digest('hex');
@@ -57,6 +59,17 @@ async function writeStored(path: string, token: StoredToken): Promise<void> {
   }
 }
 
+/** Writes the refreshed token. A failed write is retried at the next check. */
+async function saveCurrent(path: string): Promise<void> {
+  if (!current || !unsaved) return;
+  try {
+    await writeStored(path, current);
+    unsaved = false;
+  } catch {
+    // Still usable from memory; reported through RefreshResult
+  }
+}
+
 /** Returns the token to use. Never log or return it to the client. */
 export async function getAccessToken(config: Config = loadConfig()): Promise<string> {
   const source = fingerprint(config.accessToken);
@@ -75,6 +88,7 @@ export async function refreshTokenIfNeeded(
   config: Config = loadConfig(),
   nowSeconds: number = Date.now() / 1000
 ): Promise<RefreshResult> {
+  await saveCurrent(config.tokenFile);
   const token = await getAccessToken(config);
 
   const debugUrl = new URL(`${config.apiBase}/debug_token`);
@@ -94,7 +108,7 @@ export async function refreshTokenIfNeeded(
     nowSeconds - info.issued_at < MIN_AGE_SECONDS ||
     info.expires_at - nowSeconds > REFRESH_BEFORE_EXPIRY_SECONDS
   ) {
-    return 'not_needed';
+    return unsaved ? 'refreshed_not_stored' : 'not_needed';
   }
 
   // Unversioned endpoint, documented with the token as a query parameter
@@ -107,11 +121,7 @@ export async function refreshTokenIfNeeded(
   }
   registerSecret(refreshed);
   current = { accessToken: refreshed, source: fingerprint(config.accessToken) };
-
-  try {
-    await writeStored(config.tokenFile, current);
-  } catch {
-    return 'refreshed_not_stored';
-  }
-  return 'refreshed';
+  unsaved = true;
+  await saveCurrent(config.tokenFile);
+  return unsaved ? 'refreshed_not_stored' : 'refreshed';
 }
