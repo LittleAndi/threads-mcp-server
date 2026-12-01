@@ -68,15 +68,16 @@ describe('time range', () => {
       since: Date.parse('2026-01-01T00:00:00Z') / 1000,
       until: Date.parse('2026-01-02T00:00:00Z') / 1000,
     });
+    // A future until is moved to now
+    expect(parseTimeRange({ since: '2026-01-01', until: '2026-02-03' }, undefined, now).until).toBe(now);
     expect(parseTimeRange({}, undefined, now)).toEqual({ since: undefined, until: undefined });
   });
 
   it.each([
     [{ since: '2026-01-02', until: '2026-01-01' }, 'since must be before until'],
     [{ since: '2026-01-02', until: '2026-01-02' }, 'since must be before until'],
-    [{ until: '2026-02-02' }, 'until must not be in the future'],
     [{ since: '2026-02-02' }, 'since must not be in the future'],
-    [{ since: '2020-01-01' }, 'since must not be before 2023-07-05T07:00:00.000Z'],
+    [{ since: '2020-01-01' }, 'since must not be before 2023-07-05T07:00:00Z'],
     [{ until: '2020-01-01' }, 'until must not be before'],
   ])('rejects %j', (input, message) => {
     expect(() => parseTimeRange(input, 1688540400, now)).toThrow(message);
@@ -122,9 +123,11 @@ describe('get_my_posts', () => {
     for (const limit of [0, 101, 1.5]) expect(getMyPostsSchema.safeParse({ limit }).success).toBe(false);
   });
 
-  it('handles a page without posts', async () => {
+  it('handles a page without posts, but not a response without a list', async () => {
     respond({ data: [] });
     expect(await getMyPostsTool(getMyPostsSchema.parse({}))).toEqual({ posts: [], after: undefined });
+    respond({});
+    await expect(getMyPostsTool(getMyPostsSchema.parse({}))).rejects.toThrow('no list of posts');
   });
 });
 
@@ -156,6 +159,11 @@ describe('get_post', () => {
       root_post_id: '2',
       replied_to_id: '3',
     });
+  });
+
+  it('reports a response without a post', async () => {
+    respond({});
+    await expect(getPostTool({ post_id: POST_ID })).rejects.toThrow('without an ID');
   });
 
   it('reports a post that is not visible', async () => {
@@ -208,7 +216,7 @@ describe('get_account_insights', () => {
       params: { metric: 'views,likes,followers_count,clicks', since: '1767225600' },
     });
     expect(result).toEqual({
-      range: { since: '2026-01-01', until: null },
+      range: { since: '2026-01-01T00:00:00Z', until: null },
       metrics: {
         views: {
           total: 144,
@@ -226,10 +234,18 @@ describe('get_account_insights', () => {
     expect(JSON.stringify(result)).not.toContain(TOKEN);
   });
 
-  it('accepts views as a total', async () => {
-    respond({ data: [{ name: 'views', period: 'day', total_value: { value: 5 } }] });
+  it.each([{ total_value: { value: 5 } }, { values: [], total_value: { value: 5 } }])('accepts views as a total: %j', async views => {
+    respond({ data: [{ name: 'views', period: 'day', ...views }] });
     const result = await getAccountInsightsTool(getAccountInsightsSchema.parse({ metrics: ['views'] }));
     expect(result.metrics).toEqual({ views: 5 });
+  });
+
+  it('does not report part of a series as the total', async () => {
+    const series = [{ value: 2, end_time: '2026-01-01T08:00:00+0000' }, { value: 40 }];
+    respond({ data: [{ name: 'views', values: series }, { name: 'likes', values: series }] });
+    const result = await getAccountInsightsTool(getAccountInsightsSchema.parse({ metrics: ['views', 'likes'] }));
+    expect(result.metrics).toEqual({});
+    expect(result.unavailable).toEqual(['views', 'likes']);
   });
 
   it('reports metrics the API left out', async () => {
@@ -295,11 +311,16 @@ describe('get_replies', () => {
   it('uses the conversation edge for all replies and passes the cursor', async () => {
     const mockFetch = respond({ data: [] });
 
-    const result = await getRepliesTool(getRepliesSchema.parse({ post_id: POST_ID, depth: 'all', order: 'oldest', after: 'A' }));
+    const input = { post_id: POST_ID, depth: 'all', order: 'oldest', after: 'A' };
+    const result = await getRepliesTool(getRepliesSchema.parse(input));
 
     const { path, params } = requested(mockFetch);
     expect(path).toBe(`/v1.0/${POST_ID}/conversation`);
     expect(params).toMatchObject({ reverse: 'false', after: 'A' });
-    expect(result.note).toContain('root posts');
+    expect(result.note).toBeUndefined();
+
+    respond({ data: [] });
+    const firstPage = await getRepliesTool(getRepliesSchema.parse({ ...input, after: undefined }));
+    expect(firstPage.note).toContain('root posts');
   });
 });

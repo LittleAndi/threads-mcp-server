@@ -28,14 +28,14 @@ function toUnix(value: string | undefined): number | undefined {
   return value === undefined ? undefined : Math.floor(Date.parse(value) / 1000);
 }
 
-function iso(unixSeconds: number): string {
-  return new Date(unixSeconds * 1000).toISOString();
+export function toIso(unixSeconds: number): string {
+  return new Date(unixSeconds * 1000).toISOString().replace('.000Z', 'Z');
 }
 
 /**
  * Converts and checks a date range. Checked here because the API's own answers
  * can mislead: account insights report a reversed range as a temporary problem,
- * and fill days in the future with zeros.
+ * and fill days in the future with zeros. A future `until` is therefore moved to now.
  */
 export function parseTimeRange(
   input: { since?: string; until?: string },
@@ -43,13 +43,15 @@ export function parseTimeRange(
   nowSeconds: number = Math.floor(Date.now() / 1000)
 ): TimeRange {
   const since = toUnix(input.since);
-  const until = toUnix(input.until);
+  let until = toUnix(input.until);
 
+  if (since !== undefined && since > nowSeconds) {
+    throw new ThreadsClientError(`since must not be in the future (now: ${toIso(nowSeconds)}). A plain date starts at midnight UTC.`);
+  }
+  if (until !== undefined) until = Math.min(until, nowSeconds);
   for (const [name, value] of [['since', since], ['until', until]] as const) {
-    if (value === undefined) continue;
-    if (value > nowSeconds) throw new ThreadsClientError(`${name} must not be in the future (now: ${iso(nowSeconds)}).`);
-    if (earliest !== undefined && value < earliest) {
-      throw new ThreadsClientError(`${name} must not be before ${iso(earliest)}.`);
+    if (value !== undefined && earliest !== undefined && value < earliest) {
+      throw new ThreadsClientError(`${name} must not be before ${toIso(earliest)}.`);
     }
   }
   if (since !== undefined && until !== undefined && since >= until) {

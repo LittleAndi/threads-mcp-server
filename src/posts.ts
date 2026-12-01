@@ -3,6 +3,7 @@
  */
 
 import { z } from 'zod';
+import { ThreadsClientError } from './errors.js';
 
 /** Digits only, so a value like `me` or `keyword_search` cannot select another endpoint. A string, because IDs are too large for a JSON number. */
 export const postIdSchema = z
@@ -53,8 +54,9 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Copies selected fields. Fields the API leaves out stay out. */
+/** Copies selected fields. Fields the API leaves out stay out, except that a post must have an ID. */
 export function toPost(raw: RawPost): Post {
+  if (typeof raw.id !== 'string') throw new ThreadsClientError('Threads returned a post without an ID.');
   const post: Post = {};
   for (const field of [...BASIC_FIELDS, ...DETAIL_FIELDS]) {
     const value = raw[field];
@@ -67,6 +69,6 @@ export function toPost(raw: RawPost): Post {
 
 /** One page of posts. `after` is only there when there is a next page. */
 export function toPostPage(page: RawPage): { posts: Post[]; after?: string } {
-  const data = Array.isArray(page.data) ? page.data.filter(isObject) : [];
-  return { posts: data.map(toPost), after: page.paging?.after };
+  if (!Array.isArray(page.data)) throw new ThreadsClientError('Threads returned no list of posts.');
+  return { posts: page.data.filter(isObject).map(toPost), after: page.paging?.after };
 }

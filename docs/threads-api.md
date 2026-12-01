@@ -73,7 +73,7 @@ Explorer or with this server and a real token:
 |---|---|---|
 | `/keyword_search` (`threads_keyword_search`) | Only the authenticated user's **own** posts | All public posts |
 | `/profile_lookup`, `/profile_posts` (`threads_profile_discovery`) | Only @meta, @threads, @instagram and @facebook | Public profiles with 100+ followers |
-| `/{media-id}` for other users' posts (advanced `threads_basic`) | Only posts by Threads **testers** on the app | Public posts |
+| `/{media-id}` for other users' posts (advanced `threads_basic`) | Only posts by Threads **testers** on the app. Live: also a reply to an own post | Public posts |
 | `/{user-id}/mentions` (`threads_manage_mentions`) | Only mentions made by a Threads tester | Public mentions |
 | Own posts, replies, insights | Works in development mode | Same |
 
@@ -230,7 +230,9 @@ Endpoints verified against the official docs on 2026-11-24. See
   (`paging.cursors.before/after`, `since`, `until`, `limit`). `me` works
   as the user ID ([Retrieve user posts](https://developers.facebook.com/documentation/threads/retrieve-and-discover-posts/retrieve-posts)).
 - `GET /{media-id}?fields=...`: a single post. Without advanced
-  `threads_basic`, only posts by Threads testers are retrievable.
+  `threads_basic`, only posts by Threads testers are retrievable. Live, a
+  reply by someone else to our own post was too, see
+  [Live response shapes](#live-response-shapes).
 - Post fields: `id`, `media_product_type`, `media_type` (`TEXT_POST`,
   `IMAGE`, `VIDEO`, `CAROUSEL_ALBUM`, `AUDIO`, `REPOST_FACADE`),
   `media_url`, `permalink`, `text`, `username`, `timestamp`, `shortcode`,
@@ -303,10 +305,14 @@ Endpoints verified against the official docs on 2026-11-24. See
     for the last 2 years"); 725 days back worked. The docs still say 1712991600.
   - Misleading answers: `since` after `until` gave code 1 (a temporary
     problem), a future `since` gave the 2-years message, and a future `until`
-    gave `views` values of 0 for days that have not happened. A one-hour
-    range returned `views` but left out `likes`.
+    gave `views` values of 0 for days that have not happened.
   - `end_time` was 07:00 UTC in October and 08:00 in November, so days look
-    like US Pacific days.
+    like US Pacific days. `views` had a whole day for every Pacific day the
+    range touched, also when it covered only part of one, and the day holding
+    `until` was included. `end_time` looks like the start of its day: the
+    newest value was labelled with the current Pacific day.
+  - Which hours the totals of the other metrics cover is unclear. Narrow
+    ranges returned `views` but left out `likes`.
   - `follower_demographics` gave code 801, subcode 4279032 ("Invalid
     operation") with under 100 followers. Its response shape is untested.
   - `paging` has `previous` and `next` URLs using `since`/`until`, with

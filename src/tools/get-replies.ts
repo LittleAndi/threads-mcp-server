@@ -32,7 +32,7 @@ export async function getRepliesTool(input: GetRepliesInput) {
     replies: posts,
     after,
     note:
-      input.depth === 'all' && posts.length === 0
+      input.depth === 'all' && posts.length === 0 && input.after === undefined
         ? 'Empty. depth "all" only works for root posts: if this post is a reply, use depth "direct".'
         : undefined,
   };

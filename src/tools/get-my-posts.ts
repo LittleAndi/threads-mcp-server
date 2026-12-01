@@ -9,7 +9,7 @@ export const getMyPostsSchema = z.object({
     .describe('Only posts from this time on: ISO date (midnight UTC) or date-time with offset. Earliest 2023-07-05T07:00:00Z'),
   until: dateSchema
     .optional()
-    .describe('Only posts up to this time, same format. A plain date ends at its start, so that day is not included. Not in the future'),
+    .describe('Only posts up to this time, same format. A plain date ends at its start, so that day is not included; omit it to include today. A time in the future is treated as now'),
   limit: limitSchema,
   after: afterSchema,
 });

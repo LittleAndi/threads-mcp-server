@@ -17,7 +17,7 @@ This server lets an MCP client work with Threads. It has two goals:
 | `get_profile` | `/profile_lookup` | Official Meta accounts only |
 | `get_profile_posts` | `/profile_posts` | Official Meta accounts only |
 | `get_my_posts` | `/me/threads` | Yes |
-| `get_post` | `/{media-id}` | Own and tester posts only |
+| `get_post` | `/{media-id}` | Own and tester posts, and replies to own posts |
 | `get_post_insights` | `/{media-id}/insights` | Yes |
 | `get_account_insights` | `/me/threads_insights` | Yes |
 | `get_replies` | `/{media-id}/replies` or `/conversation` | Yes |
@@ -44,7 +44,7 @@ fetching a search hit with `get_post`.
 
 - Post IDs must be numeric strings. IDs are too large for a JSON number.
 - Check date ranges in the server: the API's own answers can mislead (see the
-  API notes).
+  API notes). A future `until` is moved to now.
 - List insight metrics without a value in `unavailable`. Never report them as 0.
 - `get_account_insights` leaves out `follower_demographics` until its response
   has been seen live.

@@ -68,8 +68,9 @@ server.registerTool(
   'get_post',
   {
     description:
-      `Get one Threads post or reply by its numeric ID, with media URLs, alt text, link attachment and the ` +
-      `IDs of its root and parent post if it is a reply. Without App Review (advanced threads_basic), only ` +
+      `Get one Threads post or reply by its numeric ID, with media URL, alt text, link attachment and the ` +
+      `IDs of its root and parent post if it is a reply. The single images and videos of a carousel are not ` +
+      `included. Without App Review (advanced threads_basic), only ` +
       `your own posts and those by testers on the Meta app are retrievable; replies by others to your own ` +
       `posts have worked too. "Does not exist" can therefore mean "not visible to this app". ` +
       `${POST_NOTE} ${ERROR_NOTE}`,
@@ -100,7 +101,8 @@ server.registerTool(
   {
     description:
       `Get metrics for the authenticated user's account. "views" is profile views (not post views), with a ` +
-      `total and one value per day; each end_time appears to be a day boundary in US Pacific time. likes, replies ` +
+      `total and one value per day. Every US Pacific day that the range touches counts in full, so the views ` +
+      `total can cover more hours than the range; end_time appears to mark the start of the day. likes, replies ` +
       `(top-level only), reposts and quotes are totals for the range; the API does not say exactly which ` +
       `dates they cover. followers_count is the current total and ignores the range. Without since and until ` +
       `the range is yesterday and today. Do not compare the values with sums from get_post_insights: they have been seen to differ. ` +

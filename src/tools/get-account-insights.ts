@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { dailyValues, findMetric, linkValues, singleValue } from '../insights.js';
 import { threadsGet } from '../threads-client.js';
-import { dateSchema, parseTimeRange } from '../time-range.js';
+import { dateSchema, parseTimeRange, toIso } from '../time-range.js';
 
 const DEFAULT_METRICS = ['views', 'likes', 'replies', 'reposts', 'quotes', 'followers_count'] as const;
 
@@ -16,7 +16,7 @@ export const getAccountInsightsSchema = z.object({
     .describe('Start: ISO date (midnight UTC) or date-time with offset. At most about 2 years back. Given without until, the range runs to now'),
   until: dateSchema
     .optional()
-    .describe('End, same format, not in the future. Given without since, the range is the two days up to it. Omit both for yesterday and today'),
+    .describe('End, same format. A time in the future is treated as now. Given without since, the range is the two days up to it. Omit both for yesterday and today'),
 });
 
 export type GetAccountInsightsInput = z.infer<typeof getAccountInsightsSchema>;
@@ -37,20 +37,19 @@ export async function getAccountInsightsTool(input: GetAccountInsightsInput) {
     let value: unknown;
     if (name === 'clicks') {
       if (Array.isArray(metric?.link_total_values)) value = linkValues(metric);
-    } else if (name === 'views' && Array.isArray(metric?.values)) {
-      const daily = dailyValues(metric);
-      if (daily.length > 0) value = { total: daily.reduce((sum, day) => sum + day.value, 0), daily };
     } else {
-      value = singleValue(metric);
+      const daily = name === 'views' ? dailyValues(metric) : undefined;
+      value = daily ? { total: daily.reduce((sum, day) => sum + day.value, 0), daily } : singleValue(metric);
     }
     if (value === undefined) unavailable.push(name);
     else metrics[name] = value;
   }
 
   return {
+    // Null where the API picked its default
     range: {
-      since: input.since ?? null,
-      until: input.until ?? null,
+      since: since === undefined ? null : toIso(since),
+      until: until === undefined ? null : toIso(until),
     },
     metrics,
     // Not zero: the API returned no value

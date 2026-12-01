@@ -19,18 +19,21 @@ export function findMetric(data: unknown, name: string): RawMetric | undefined {
   return asObjects(data).find(metric => metric.name === name);
 }
 
-/** A single number: `total_value`, or the only entry in `values` */
+/** A single number: `total_value`, or `values` with exactly one entry. A longer series has no single value. */
 export function singleValue(metric: RawMetric | undefined): number | undefined {
   const [total] = asObjects([metric?.total_value]);
-  const value = total ? total.value : asObjects(metric?.values)[0]?.value;
+  const values = Array.isArray(metric?.values) ? metric.values : [];
+  const value = total ? total.value : values.length === 1 ? asObjects(values)[0]?.value : undefined;
   return typeof value === 'number' ? value : undefined;
 }
 
-/** A time series with one value per day */
-export function dailyValues(metric: RawMetric | undefined): { end_time: string; value: number }[] {
-  return asObjects(metric?.values).flatMap(({ end_time, value }) =>
+/** A time series with one value per day. Undefined if it is empty or any entry is unusable, so a total never misses days. */
+export function dailyValues(metric: RawMetric | undefined): { end_time: string; value: number }[] | undefined {
+  if (!Array.isArray(metric?.values) || metric.values.length === 0) return undefined;
+  const daily = asObjects(metric.values).flatMap(({ end_time, value }) =>
     typeof end_time === 'string' && typeof value === 'number' ? [{ end_time, value }] : []
   );
+  return daily.length === metric.values.length ? daily : undefined;
 }
 
 /** Totals per link */
