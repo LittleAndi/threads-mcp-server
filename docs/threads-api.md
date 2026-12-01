@@ -226,7 +226,29 @@ which we have not read), and whether reviewers accept a read-only personal tool.
   `reposts_count`, `views_count`, `is_verified`. `likes_count`,
   `quotes_count`, `reposts_count` and `views_count` cover the past 7 days;
   `follower_count` is the total. The doc's example response also shows
-  `replies_count`, which its field table omits.
+  `replies_count`, which its field table omits. Its period is **(unverified)**.
+- The username must be an exact match
+  ([Threads profiles](https://developers.facebook.com/documentation/threads/threads-profiles)).
+- Live, 2026-12-01 (@meta and @threads, standard access):
+  - `profile_lookup` (called without `fields`, which the docs do not list as a
+    parameter) returns a plain object, with all documented fields and
+    `replies_count` when no `fields` is sent. `profile_picture_url` is a
+    signed, temporary link.
+  - The username is not case-sensitive. With a leading `@` the request is
+    refused.
+  - A refused profile, one that does not exist and a username with `@` all
+    give the same error: code 10, subcode 4279067. It does not say which one
+    it is. What approved access returns for them is **(unverified)**.
+  - `profile_posts` has `data`, cursors and `next`. Paging with `after`
+    worked, and so did `since` and `until` with `limit=100` (26 posts, all in
+    the range). Newest first in the 50 posts checked. `is_reply` and `topic_tag` were returned, although the User
+    reference does not list them.
+  - In 26 posts of one profile there were no replies, but there were
+    `REPOST_FACADE` posts, without `text`. All had a `permalink`.
+- The docs give the limit of 1,000 on both pages. Whether the two endpoints
+  share it is **(unverified)**.
+- The docs say a query counts against the 1,000 "once sent". Whether failed
+  requests count is **(unverified)**.
 
 ## Own data (works without App Review)
 
@@ -337,7 +359,7 @@ Endpoints verified against the official docs on 2026-11-24. See
   - Both are newest first; `reverse=false` gives oldest first. `limit` and
     `after` worked on `/conversation`.
   - No replies gave `{"data": []}`.
-- Not tested live: profile discovery, token exchange and refresh (the server's refresh is only tested with mocks).
+- Not tested live: token exchange and refresh (the server's refresh is only tested with mocks).
 
 ## Error responses
 
@@ -351,6 +373,7 @@ fbtrace_id}}`. `type` was `OAuthException` or `THApiException`.
 | No token | 400 | 190 | Invalid OAuth 2.0 Access Token |
 | Unknown field | 400 | 100 | Tried accessing nonexisting field (...) |
 | Unknown edge, `/me/nonsense` | 500 | 100 | Tried accessing nonexisting field (...) |
+| Profile that is refused or does not exist | not recorded | 10, subcode 4279067 | Application does not have permission for this action |
 | Unknown ID | 400 | 100, subcode 33 | Unsupported get request. Object with ID ... |
 
 - **The HTTP status is not reliable. Use `code`.**

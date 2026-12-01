@@ -2,7 +2,7 @@
 
 /**
  * Threads MCP Server
- * Read-only access to the Meta Threads API. Profile tools are added in #8.
+ * Read-only access to the Meta Threads API.
  */
 
 import { createRequire } from 'node:module';
@@ -22,6 +22,10 @@ import {
   getPostInsightsTool,
   getPostSchema,
   getPostTool,
+  getProfilePostsSchema,
+  getProfilePostsTool,
+  getProfileSchema,
+  getProfileTool,
   getRepliesSchema,
   getRepliesTool,
   getSearchQuotaSchema,
@@ -38,6 +42,13 @@ const PAGING_NOTE =
 
 const POST_NOTE =
   'Each post has a permalink unless the API leaves it out (some replies by private users, or copyright-flagged media).';
+
+const PROFILE_NOTE =
+  'Without App Review of threads_profile_discovery, only some official Meta accounts work (such as meta, threads, instagram ' +
+  'and facebook); with it, public profiles with at least 100 followers. Without App Review, a profile that is not accessible ' +
+  'and one that does not exist have given the same error. Give the full username (case does not matter); it must match exactly, so partial names do not work. ' +
+  'Limit: 1,000 profile requests per user in a rolling 24 hours. Assume every call counts, failed ones too, and that ' +
+  'get_profile and get_profile_posts share it, so do not loop over many profiles.';
 
 const READONLY_ANNOTATIONS = {
   readOnlyHint: true,
@@ -191,6 +202,42 @@ server.registerTool(
     },
   },
   withErrorHandling(getSearchQuotaTool)
+);
+
+server.registerTool(
+  'get_profile',
+  {
+    description:
+      `Get public information about a Threads profile by username: name, biography, verified status, ` +
+      `follower_count (total), past_7_days (views, likes, reposts and quotes of its posts in the past 7 days) and replies_count (period not documented). ` +
+      `Fields the API leaves out are missing, which is not the same as zero. profile_picture_url is a temporary link. ` +
+      `${PROFILE_NOTE} ${ERROR_NOTE}`,
+    inputSchema: getProfileSchema,
+    annotations: {
+      title: 'Get Profile',
+      ...READONLY_ANNOTATIONS,
+      idempotentHint: false, // uses quota
+    },
+  },
+  withErrorHandling(getProfileTool)
+);
+
+server.registerTool(
+  'get_profile_posts',
+  {
+    description:
+      `List posts of a public Threads profile by username, newest first in the posts checked. Reposts are listed with ` +
+      `media_type REPOST_FACADE and without text. No replies were seen in testing, so do not read it as all activity. No engagement counts per post; get_profile has 7-day totals. ` +
+      `get_post may not be able to fetch these posts, because that needs other access. ` +
+      `${PROFILE_NOTE} ${PAGING_NOTE} Each page is another request. ${POST_NOTE} ${ERROR_NOTE}`,
+    inputSchema: getProfilePostsSchema,
+    annotations: {
+      title: 'Get Profile Posts',
+      ...READONLY_ANNOTATIONS,
+      idempotentHint: false, // uses quota
+    },
+  },
+  withErrorHandling(getProfilePostsTool)
 );
 
 // stdout carries the MCP protocol, so messages go to stderr

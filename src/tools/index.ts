@@ -5,3 +5,5 @@ export { getAccountInsightsTool, getAccountInsightsSchema, type GetAccountInsigh
 export { searchPostsTool, searchPostsSchema, type SearchPostsInput } from './search-posts.js';
 export { getSearchQuotaTool, getSearchQuotaSchema, type GetSearchQuotaInput } from './get-search-quota.js';
 export { getRepliesTool, getRepliesSchema, type GetRepliesInput } from './get-replies.js';
+export { getProfileTool, getProfileSchema, type GetProfileInput } from './get-profile.js';
+export { getProfilePostsTool, getProfilePostsSchema, type GetProfilePostsInput } from './get-profile-posts.js';

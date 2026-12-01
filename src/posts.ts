@@ -34,7 +34,7 @@ const BASIC_FIELDS = [
 
 const DETAIL_FIELDS = ['media_url', 'thumbnail_url', 'alt_text', 'link_attachment_url'] as const;
 
-/** For lists of own posts */
+/** For lists of top-level posts, own or of another profile */
 export const POST_FIELDS = BASIC_FIELDS.join(',');
 /** For lists of replies */
 export const REPLY_FIELDS = [...BASIC_FIELDS, 'root_post', 'replied_to'].join(',');
