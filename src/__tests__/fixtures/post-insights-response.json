@@ -1,0 +1,76 @@
+{
+  "data": [
+    {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+        {
+          "value": 67
+        }
+      ],
+      "title": "views",
+      "description": "x",
+      "id": "10000000000000001/insights/views/lifetime"
+    },
+    {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+        {
+          "value": 3
+        }
+      ],
+      "title": "likes",
+      "description": "x",
+      "id": "10000000000000001/insights/likes/lifetime"
+    },
+    {
+      "name": "replies",
+      "period": "lifetime",
+      "values": [
+        {
+          "value": 2
+        }
+      ],
+      "title": "replies",
+      "description": "x",
+      "id": "10000000000000001/insights/thread_replies/lifetime"
+    },
+    {
+      "name": "reposts",
+      "period": "lifetime",
+      "values": [
+        {
+          "value": 0
+        }
+      ],
+      "title": "reposts",
+      "description": "x",
+      "id": "10000000000000001/insights/reposts/lifetime"
+    },
+    {
+      "name": "quotes",
+      "period": "lifetime",
+      "values": [
+        {
+          "value": 1
+        }
+      ],
+      "title": "quotes",
+      "description": "x",
+      "id": "10000000000000001/insights/quotes/lifetime"
+    },
+    {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+        {
+          "value": 0
+        }
+      ],
+      "title": "shares",
+      "description": "x",
+      "id": "10000000000000001/insights/thread_shares/lifetime"
+    }
+  ]
+}

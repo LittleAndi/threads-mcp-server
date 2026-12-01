@@ -4,7 +4,7 @@
 
 Read-only MCP server for the [Meta Threads API](https://developers.facebook.com/documentation/threads): search posts, look up profiles, and read your own posts, replies and insights.
 
-> **Status: early development.** The server starts and manages its token, but has no tools yet. The tools below are planned. See [docs/design.md](docs/design.md) and the [v0.1.0 milestone](https://github.com/LittleAndi/threads-mcp-server/milestone/1).
+> **Status: early development.** The tools for your own posts, replies and insights work. Search and profile tools are planned. See [docs/design.md](docs/design.md) and the [v0.1.0 milestone](https://github.com/LittleAndi/threads-mcp-server/milestone/1).
 
 ## Read this first: App Review limits what search can see
 
@@ -23,19 +23,19 @@ Keyword search is also rate limited to **2,200 queries per user in a rolling 24 
 
 Profile lookup and profile posts have a separate limit of 1,000 requests per user in a rolling 24 hours.
 
-## Planned tools
+## Tools
 
-| Tool | Description | Works before App Review? |
-|---|---|---|
-| `search_posts` | Keyword or topic-tag search | Own posts only |
-| `get_search_quota` | Search queries made by this server in the last 24 hours | Yes |
-| `get_profile` | Public profile info | Official Meta accounts only |
-| `get_profile_posts` | Posts of a profile | Official Meta accounts only |
-| `get_my_posts` | Your own posts | Yes |
-| `get_post` | A single post | Own and tester posts only |
-| `get_replies` | Replies to a post | Yes |
-| `get_post_insights` | Metrics for one of your posts | Yes |
-| `get_account_insights` | Metrics for your account | Yes |
+| Tool | Status | Description | Works before App Review? |
+|---|---|---|---|
+| `get_my_posts` | Available | Your own top-level posts | Yes |
+| `get_post` | Available | A single post | Own and tester posts, and replies to your own posts |
+| `get_replies` | Available | Replies to one of your posts, direct or the whole conversation | Yes |
+| `get_post_insights` | Available | Metrics for one of your posts | Yes |
+| `get_account_insights` | Available | Metrics for your account | Yes |
+| `search_posts` | Planned | Keyword or topic-tag search | Own posts only |
+| `get_search_quota` | Planned | Search queries made by this server in the last 24 hours | Yes |
+| `get_profile` | Planned | Public profile info | Official Meta accounts only |
+| `get_profile_posts` | Planned | Posts of a profile | Official Meta accounts only |
 
 Every post in a result includes its `permalink` when the API returns one. It is left out for some posts, such as replies by private users.
 
