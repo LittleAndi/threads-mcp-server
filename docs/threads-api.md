@@ -173,6 +173,13 @@ which we have not read), and whether reviewers accept a read-only personal tool.
   - Without `limit`, all 6 matches came back with cursors but no
     `next`. Cursors alone do not mean there are more results.
   - Paging backwards with `before` is untested.
+- Live 2026-12-01, through `search_posts`: the `after` cursor gave the next
+  post, and `RECENT` with `media_type=IMAGE`, `author_username`, `since` and
+  `until` together returned a matching own post. `until` is inclusive: a post
+  with exactly that timestamp was returned.
+  Tag mode (`q=MCP`, without a `#`) also returned own posts, including some
+  with no tag visible in their text, so whether it only matches topic tags is
+  not established. A `#` in the query is untested.
 - A search with no matches returned `{"data": []}` with no `paging`. A
   filtered sensitive keyword has not been tested.
 - Own replies are included (`is_reply: true`). A lowercase query matched

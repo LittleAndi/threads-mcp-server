@@ -8,6 +8,6 @@ coverage/
 .env
 .env.*
 !.env.example
-search-quota.log.json
+search-quota.log*
 token.json
 token.json.*.tmp
