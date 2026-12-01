@@ -65,6 +65,8 @@ fetching a search hit with `get_post`.
   `media_type`, `since`, `until`, `author`, `limit` (≤100), `after`
   (cursor from a previous result).
 - Accept `author` with or without a leading `@` and strip it.
+- In tag mode, strip a leading `#`: a query with it returns nothing (see the
+  API notes). Keyword mode sends the query as typed.
 - Accept ISO dates and convert them to Unix time. Validate `since` ≥ 1688540400,
   `since` < `until` and `until` ≤ now.
 - Return one page per call. Fetch the next one only when the caller passes

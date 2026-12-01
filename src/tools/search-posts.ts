@@ -20,8 +20,8 @@ const FIELDS = [
 ] as const;
 
 export const searchPostsSchema = z.object({
-  query: z.string().trim().min(1).describe('Keyword(s) to search for, or a topic tag when mode is "tag"'),
-  mode: z.enum(['keyword', 'tag']).default('keyword').describe('Search post text ("keyword") or topic tags ("tag")'),
+  query: z.string().trim().min(1).describe('Keyword(s) to search for, or a topic tag when mode is "tag" (with or without a leading #)'),
+  mode: z.enum(['keyword', 'tag']).default('keyword').describe('Search post text ("keyword") or topic tags ("tag"). "tag" can also return posts that do not have the tag but mention it.'),
   sort: z.enum(['top', 'recent']).default('top').describe('Most popular or most recent first'),
   media_type: z.enum(['text', 'image', 'video']).optional().describe('Only posts of this type. Omit for all.'),
   since: dateSchema
@@ -50,11 +50,14 @@ export async function searchPostsTool(input: SearchPostsInput) {
   const { since, until } = parseTimeRange(input, EARLIEST_POST_TIME);
   // parseTimeRange leaves a future `until` out. Search rejects it, as the design says
   if (input.until !== undefined && until === undefined) throw new ThreadsClientError('until must not be in the future.');
+  // A tag search with a leading # comes back empty (see docs/threads-api.md)
+  const query = input.mode === 'tag' ? input.query.replace(/^#/, '').trim() : input.query;
+  if (!query) throw new ThreadsClientError('query has no topic tag after the #.');
   const scope = loadSearchScope() === 'public' ? 'public' : 'own_posts';
 
   // One request per call. Further pages may count against the quota, so only the caller asks for them.
   const page = await threadsGet<RawPage>(['keyword_search'], {
-    q: input.query,
+    q: query,
     search_type: input.sort.toUpperCase(),
     search_mode: input.mode.toUpperCase(),
     media_type: input.media_type?.toUpperCase(),
