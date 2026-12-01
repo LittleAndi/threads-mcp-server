@@ -293,7 +293,29 @@ Endpoints verified against the official docs on 2026-11-24. See
 - `/{media-id}/replies` and `/conversation`: `data` array, cursors and no
   `next`. `root_post` and `replied_to` are `{id}` objects. With one direct
   reply, both returned the same result. Nested replies are untested.
-- Not tested live: profile discovery, token exchange and refresh.
+- Not tested live: profile discovery, token exchange and refresh (the server's refresh is only tested with mocks).
+
+## Error responses
+
+Live, 2026-12-01: errors are `{"error": {message, type, code, error_subcode?,
+fbtrace_id}}`. `type` was `OAuthException` or `THApiException`.
+
+| Request | HTTP | Code | Message |
+|---|---|---|---|
+| Made-up token in a Bearer header | 401 | 190 | Failed to decrypt |
+| Made-up token as a parameter | 400 | 190 | Failed to decrypt |
+| No token | 400 | 190 | Invalid OAuth 2.0 Access Token |
+| Unknown field | 400 | 100 | Tried accessing nonexisting field (...) |
+| Unknown edge, `/me/nonsense` | 500 | 100 | Tried accessing nonexisting field (...) |
+| Unknown ID | 400 | 100, subcode 33 | Unsupported get request. Object with ID ... |
+
+- **The HTTP status is not reliable. Use `code`.**
+- Meanings of other codes come from the general Graph API pages
+  ([errors](https://developers.facebook.com/docs/graph-api/guides/error-handling/),
+  [rate limits](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/)):
+  1 and 2 temporary, 3, 10 and 200-299 permissions, 4, 17, 32, 341 and 613
+  limits, 102 and 190 token, 368 temporarily blocked for policy violations. Whether Threads uses all of them is **(unverified)**.
+- Responses had an `x-business-use-case-usage` or `x-app-usage` header. Not used.
 
 ## Tokens
 
@@ -310,6 +332,14 @@ Verified against [Long-lived tokens](https://developers.facebook.com/documentati
 - Refresh:
   `GET https://graph.threads.com/refresh_access_token?grant_type=th_refresh_token&access_token=...`
   Same response shape. Both endpoints are unversioned, with no `/v1.0`.
+- The token also works as an `Authorization: Bearer` header (live; not in the
+  Threads docs we read).
+- `GET /debug_token?input_token=...` returns `data` with `is_valid`, `scopes`,
+  `type`, `application`, `issued_at`, `expires_at`, `data_access_expires_at`
+  and `user_id`. The caller needs an app token or a tester's user token
+  ([Debug](https://developers.facebook.com/documentation/threads/reference/debug)).
+  Live: a user token can inspect itself, with and without `/v1.0`. A fresh
+  token had 60 days left and 90 days of data access.
 - Permission grants last 90 days. Refreshing extends the grant only for
   public profiles. For private profiles the user must re-authorise
   when it expires.

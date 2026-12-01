@@ -1,8 +1,10 @@
 # Threads MCP Server
 
+[![CI](https://github.com/LittleAndi/threads-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/LittleAndi/threads-mcp-server/actions/workflows/ci.yml)
+
 Read-only MCP server for the [Meta Threads API](https://developers.facebook.com/documentation/threads): search posts, look up profiles, and read your own posts, replies and insights.
 
-> **Status: early development.** Nothing is implemented yet. The tools below are planned. See [docs/design.md](docs/design.md) and the [v0.1.0 milestone](https://github.com/LittleAndi/threads-mcp-server/milestone/1).
+> **Status: early development.** The server starts and manages its token, but has no tools yet. The tools below are planned. See [docs/design.md](docs/design.md) and the [v0.1.0 milestone](https://github.com/LittleAndi/threads-mcp-server/milestone/1).
 
 ## Read this first: App Review limits what search can see
 
@@ -46,11 +48,39 @@ Every post in a result includes its `permalink` when the API returns one. It is 
 
 1. Create a Meta app with the **Threads use case** at [developers.facebook.com](https://developers.facebook.com/).
 2. Add your Threads account as a tester and generate a long-lived access token. The planned tools need `threads_basic`, `threads_read_replies`, `threads_manage_insights`, `threads_keyword_search` and `threads_profile_discovery`.
-3. Copy `.env.example` to `.env` and fill in the values. Keep `.env` out of version control.
+3. Copy `.env.example` to `.env` and fill in the values, or set them in your MCP client's config. Keep `.env` out of version control.
+4. Build the server (Node.js 20.12 or later):
 
-Tokens, the app secret and other secrets are only read from the environment. They are never logged or included in tool output.
+   ```bash
+   npm install
+   npm run build
+   ```
 
-Detailed setup, token refresh and example prompts will be added as the tools are built.
+5. Add it to your MCP client:
+
+   ```json
+   {
+     "mcpServers": {
+       "threads": {
+         "command": "node",
+         "args": ["/path/to/threads-mcp-server/dist/index.js"]
+       }
+     }
+   }
+   ```
+
+| Variable | Required | Description |
+|---|---|---|
+| `THREADS_ACCESS_TOKEN` | Yes | Long-lived user token |
+| `THREADS_APP_ID`, `THREADS_APP_SECRET` | No | Not used by the server yet |
+| `THREADS_API_BASE` | No | Default `https://graph.threads.net/v1.0`. Only `graph.threads.net` and `graph.threads.com` are accepted |
+| `THREADS_TOKEN_FILE` | No | Where a refreshed token is stored. Default `~/.threads-mcp-server/token.json` |
+
+On startup and once a day the server checks the token. If it is more than 24 hours old and expires within 7 days, the server refreshes it and stores the new one **in plain text** in the token file, so keep that file private. A stored token is ignored once you change `THREADS_ACCESS_TOKEN`. An expired token cannot be refreshed: create a new one.
+
+Tokens and the app secret are never logged or included in tool output.
+
+Detailed setup and example prompts will be added as the tools are built.
 
 ## Documentation
 
