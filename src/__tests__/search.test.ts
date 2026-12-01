@@ -76,6 +76,24 @@ describe('search tools', () => {
     });
   });
 
+  it.each([
+    ['tag', '#mcp', 'mcp'],
+    ['tag', '# AI Threads', 'AI Threads'],
+    ['tag', '##mcp', 'mcp'],
+    ['tag', 'c#', 'c#'],
+    ['keyword', '#mcp', '#mcp'],
+  ])('in %s mode sends %j as %j', async (mode, query, q) => {
+    const mockFetch = respond({ data: [] });
+    await run({ query, mode });
+    expect(mockFetch.mock.calls[0][0].searchParams.get('q')).toBe(q);
+  });
+
+  it.each(['#', '##', '# #'])('rejects the tag %j before searching', async query => {
+    const mockFetch = respond({ data: [] });
+    await expect(run({ query, mode: 'tag' })).rejects.toThrow('no topic tag');
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
   it('uses defaults and leaves out unset parameters', async () => {
     const mockFetch = respond({ data: [] });
     await run({ query: 'mcp' });

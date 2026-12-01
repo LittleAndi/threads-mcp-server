@@ -177,9 +177,16 @@ which we have not read), and whether reviewers accept a read-only personal tool.
   post, and `RECENT` with `media_type=IMAGE`, `author_username`, `since` and
   `until` together returned a matching own post. `until` is inclusive: a post
   with exactly that timestamp was returned.
-  Tag mode (`q=MCP`, without a `#`) also returned own posts, including some
-  with no tag visible in their text, so whether it only matches topic tags is
-  not established. A `#` in the query is untested.
+- Tag mode (`search_mode=TAG`), live 2026-12-01 on own posts. The keyword
+  search page only says the query "is treated as a topic tag".
+  - Send the tag without a leading `#`. For the topic tag of an own post, the
+    query with `#` returned nothing and without it returned the post. The
+    [posts page](https://developers.facebook.com/documentation/threads/posts#topic-tags)
+    describes the tag in the app as being without the hash sign, and
+    `topic_tag` values come back without one. `search_posts` strips it in tag mode.
+  - It does not match only topic tags. The same query also returned an own post
+    with no `topic_tag` whose text has the word.
+  - Not tested: `#` in keyword mode, and whether public results behave the same.
 - A search with no matches returned `{"data": []}` with no `paging`. A
   filtered sensitive keyword has not been tested.
 - Own replies are included (`is_reply: true`). A lowercase query matched
