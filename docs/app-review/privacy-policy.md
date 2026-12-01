@@ -33,13 +33,16 @@ usage figures for the app. Meta's handling is described in Meta's own privacy po
 
 ## Why
 
-To answer the requests you make in your MCP client, and for nothing else. The
-program only reads. It does not publish, reply, delete, hide or repost, and
+To answer the requests you make in your MCP client, and to keep the access
+token valid. At startup and once a day the program sends the token to Meta to check it,
+without a request from you. If the token is close to expiry, it asks Meta for a
+new one. The program only reads Threads content. It does not publish, reply, delete, hide or repost, and
 it does not sell data, use it for advertising or build profiles of people.
 
 ## Where the data goes
 
-- **Meta.** Requests and the access token go to the Threads API.
+- **Meta.** Requests and the access token go to the Threads API, including the
+  automatic token check and refresh.
 - **Your MCP client.** The results go to the client you connected. The client
   may send them to an AI model provider. You choose the client, so read its
   privacy policy before you use it.
@@ -56,20 +59,25 @@ The program writes two files on the computer it runs on:
   search terms and no results. Default location:
   `~/.threads-mcp-server/search-quota.log`.
 
-Your configuration, such as a `.env` file, holds the token you entered. The
+Your configuration, such as a `.env` file, holds the token you entered, and
+possibly an app ID and app secret, which the program does not use. The
+program keeps the token in memory while it runs. If writing the token file is
+interrupted, a `token.json.<random>.tmp` file with the token can remain next to it. The
 program does not save posts, profiles or metrics. Your MCP client may keep
 a history of them. The files stay until you delete them. The access token
 expires if it is not refreshed. I keep no copy of any of this.
 
 ## Deleting your data
 
-1. Delete the token file and the search log, and remove the token from your
-   configuration. If you changed their location, look in `THREADS_TOKEN_FILE`
+1. Stop the program first: close every MCP client that runs it. Otherwise it keeps the
+   token in memory and can write the files again.
+2. Delete the token file, any `.tmp` files next to it and the search log. Remove
+   the token, and any app secret, from your configuration. If you changed their location, look in `THREADS_TOKEN_FILE`
    and `THREADS_QUOTA_FILE`.
-2. Remove the app's access in Threads: [CHECK THE CURRENT PATH. Invites are
+3. Remove the app's access in Threads: [CHECK THE CURRENT PATH. Invites are
    accepted under Account settings > Website permissions.]
    Deleting the files alone does not revoke the token.
-3. Delete the conversations in your MCP client, using its own settings.
+4. Delete the conversations in your MCP client, using its own settings.
 
 You can also ask me to delete your data at [CONTACT METHOD]. This is open to
 everyone, including people who do not use the program but whose public posts

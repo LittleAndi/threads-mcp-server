@@ -24,8 +24,7 @@ anyone.]
 
 ## Your responsibilities
 
-- Keep your access token and app secret private, and protect the computer
-  that holds them.
+- Keep your access token private, and protect the computer that holds it.
 - Follow the terms and policies that apply to Threads and to your MCP client.
 - Use the data lawfully and respect the people who wrote it. Do not use it
   to harass, track or profile people, or in breach of Meta's terms.

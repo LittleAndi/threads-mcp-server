@@ -16,6 +16,11 @@ Read [what is known about approval](../threads-api.md#can-an-individual-develope
       pass Business Verification
       ([About Business Verification](https://www.facebook.com/business/help/1095661473946872),
       [documents](https://www.facebook.com/business/help/159334372093366)). We could not read them.
+- [ ] Decide whether the app qualifies as a business app. The permissions are described as for a business app,
+      and `threads_keyword_search` and others prohibit use in a consumer app.
+- [ ] Create or choose a business portfolio, connect the app to it, and complete Business Verification.
+- [ ] Request advanced access in the App Dashboard. The tool says this can change how the app is set up, so
+      read what it changes first.
 - [ ] Decide on the screencast gaps, and how a reviewer gets access.
 - [ ] Replace every `[PLACEHOLDER]` and have the texts checked.
 - [ ] Publish the policy and terms on public URLs that Meta's crawlers can reach and that are not geo-blocked.
