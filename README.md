@@ -88,6 +88,7 @@ Detailed setup and example prompts will be added as the tools are built.
 
 - [docs/threads-api.md](docs/threads-api.md): what the Threads API allows, its limits, and what is still unverified.
 - [docs/design.md](docs/design.md): tool list and design decisions.
+- [docs/app-review](docs/app-review/README.md): drafts for the App Review submission.
 
 ## License
 
