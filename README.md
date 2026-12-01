@@ -47,7 +47,7 @@ Every post in a result includes its `permalink` when the API returns one. It is 
 ## Setup
 
 1. Create a Meta app with the **Threads use case** at [developers.facebook.com](https://developers.facebook.com/).
-2. Add your Threads account as a tester and generate a long-lived access token. The planned tools need `threads_basic`, `threads_read_replies`, `threads_manage_insights`, `threads_keyword_search` and `threads_profile_discovery`.
+2. Add your Threads account as a tester and generate a long-lived access token. The tools need `threads_basic`, `threads_read_replies`, `threads_manage_insights`, `threads_keyword_search` and `threads_profile_discovery`.
 3. Copy `.env.example` to `.env` and fill in the values, or set them in your MCP client's config. Keep `.env` out of version control.
 4. Build the server (Node.js 20.12 or later):
 

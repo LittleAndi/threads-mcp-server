@@ -45,10 +45,10 @@ const POST_NOTE =
 
 const PROFILE_NOTE =
   'Without App Review of threads_profile_discovery, only some official Meta accounts work (such as meta, threads, instagram ' +
-  'and facebook); with it, public profiles with at least 100 followers. Threads gives the same error for a ' +
-  'profile that is not accessible and one that does not exist. The username must match exactly; it cannot be searched for. ' +
-  'Each call counts against 1,000 profile requests per user in a rolling 24 hours, shared by get_profile and get_profile_posts, ' +
-  'so do not loop over many profiles.';
+  'and facebook); with it, public profiles with at least 100 followers. Without App Review, a profile that is not accessible ' +
+  'and one that does not exist have given the same error. Give the full username (case does not matter); partial names do not match. ' +
+  'Limit: 1,000 profile requests per user in a rolling 24 hours. Assume every call counts, failed ones too, and that ' +
+  'get_profile and get_profile_posts share it, so do not loop over many profiles.';
 
 const READONLY_ANNOTATIONS = {
   readOnlyHint: true,
@@ -209,7 +209,7 @@ server.registerTool(
   {
     description:
       `Get public information about a Threads profile by username: name, biography, verified status, ` +
-      `follower_count (total) and past_7_days (views, likes, replies, reposts and quotes of its posts in the past 7 days). ` +
+      `follower_count (total), past_7_days (views, likes, reposts and quotes of its posts in the past 7 days) and replies_count (period not documented). ` +
       `Fields the API leaves out are missing, which is not the same as zero. profile_picture_url is a temporary link. ` +
       `${PROFILE_NOTE} ${ERROR_NOTE}`,
     inputSchema: getProfileSchema,

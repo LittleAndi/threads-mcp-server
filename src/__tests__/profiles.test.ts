@@ -77,7 +77,8 @@ describe('get_profile', () => {
       profile_picture_url: 'https://cdn.example/1.jpg',
       is_verified: false,
       follower_count: 100,
-      past_7_days: { views_count: 4, likes_count: 1, replies_count: 2, reposts_count: 3, quotes_count: 0 },
+      replies_count: 2,
+      past_7_days: { views_count: 4, likes_count: 1, reposts_count: 3, quotes_count: 0 },
     });
   });
 
@@ -138,11 +139,11 @@ describe('profile errors', () => {
         subcode: 4279067,
       });
     }
-    respond({ error: { message: 'No', code: 10 } }, 400);
-    await expect(getProfileTool({ username: 'example' })).rejects.toThrow('(code 10)');
   });
 
   it('leaves other errors as they are', async () => {
+    respond({ error: { message: 'Needs threads_profile_discovery', code: 10 } }, 400);
+    await expect(getProfileTool({ username: 'example' })).rejects.toThrow('Threads says: Needs threads_profile_discovery');
     respond({ error: { message: 'Expired', code: 190 } }, 401);
     await expect(getProfileTool({ username: 'example' })).rejects.toThrow('expired or revoked');
   });

@@ -226,7 +226,7 @@ which we have not read), and whether reviewers accept a read-only personal tool.
   `reposts_count`, `views_count`, `is_verified`. `likes_count`,
   `quotes_count`, `reposts_count` and `views_count` cover the past 7 days;
   `follower_count` is the total. The doc's example response also shows
-  `replies_count`, which its field table omits.
+  `replies_count`, which its field table omits. Its period is **(unverified)**.
 - Live, 2026-12-01 (@meta and @threads, standard access):
   - `profile_lookup` returns a plain object, with all documented fields and
     `replies_count` when no `fields` is sent. `profile_picture_url` is a
@@ -237,10 +237,12 @@ which we have not read), and whether reviewers accept a read-only personal tool.
     give the same error: code 10, subcode 4279067. It does not say which one
     it is. What approved access returns for them is **(unverified)**.
   - `profile_posts` has `data`, cursors and `next`. Paging with `after`
-    worked. `is_reply` and `topic_tag` were returned, although the User
+    worked. Newest first in the 50 posts checked. `is_reply` and `topic_tag` were returned, although the User
     reference does not list them.
   - In 26 posts of one profile there were no replies, but there were
     `REPOST_FACADE` posts, without `text`. All had a `permalink`.
+- The docs give the limit of 1,000 on both pages. Whether the two endpoints
+  share it is **(unverified)**.
 - The docs say a query counts against the 1,000 "once sent". Whether failed
   requests count is **(unverified)**.
 
