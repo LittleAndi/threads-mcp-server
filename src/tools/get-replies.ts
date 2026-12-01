@@ -26,11 +26,12 @@ export async function getRepliesTool(input: GetRepliesInput) {
     after: input.after,
   });
 
-  const { posts, after } = toPostPage(page);
+  const { posts, after, skipped } = toPostPage(page);
   return {
     post_id: input.post_id,
     replies: posts,
     after,
+    skipped,
     note:
       input.depth === 'all' && posts.length === 0 && input.after === undefined
         ? 'Empty. depth "all" only works for root posts: if this post is a reply, use depth "direct".'

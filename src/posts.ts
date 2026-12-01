@@ -67,8 +67,10 @@ export function toPost(raw: RawPost): Post {
   return post;
 }
 
-/** One page of posts. `after` is only there when there is a next page. */
-export function toPostPage(page: RawPage): { posts: Post[]; after?: string } {
+/** One page of posts. `after` is only there when there is a next page, `skipped` when entries were unusable. */
+export function toPostPage(page: RawPage): { posts: Post[]; after?: string; skipped?: number } {
   if (!Array.isArray(page.data)) throw new ThreadsClientError('Threads returned no list of posts.');
-  return { posts: page.data.filter(isObject).map(toPost), after: page.paging?.after };
+  const usable = page.data.filter(isObject).filter(post => typeof post.id === 'string');
+  const skipped = page.data.length - usable.length;
+  return { posts: usable.map(toPost), after: page.paging?.after, skipped: skipped > 0 ? skipped : undefined };
 }

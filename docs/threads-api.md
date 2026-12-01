@@ -303,6 +303,8 @@ Endpoints verified against the official docs on 2026-11-24. See
   - **Data goes back about 2 years, not to 1712991600.** An earlier `since`,
     including 1712991600 itself, gave code 100 ("Metrics data is available
     for the last 2 years"); 725 days back worked. The docs still say 1712991600.
+  - An old `until` on its own (2020) gave code 100, subcode 4279031
+    ("Invalid parameter").
   - Misleading answers: `since` after `until` gave code 1 (a temporary
     problem), a future `since` gave the 2-years message, and a future `until`
     gave `views` values of 0 for days that have not happened.

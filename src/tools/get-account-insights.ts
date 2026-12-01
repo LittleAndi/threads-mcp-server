@@ -36,7 +36,7 @@ export async function getAccountInsightsTool(input: GetAccountInsightsInput) {
     const metric = findMetric(data, name);
     let value: unknown;
     if (name === 'clicks') {
-      if (Array.isArray(metric?.link_total_values)) value = linkValues(metric);
+      value = linkValues(metric);
     } else {
       const daily = name === 'views' ? dailyValues(metric) : undefined;
       value = daily ? { total: daily.reduce((sum, day) => sum + day.value, 0), daily } : singleValue(metric);

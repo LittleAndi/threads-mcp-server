@@ -68,8 +68,13 @@ describe('time range', () => {
       since: Date.parse('2026-01-01T00:00:00Z') / 1000,
       until: Date.parse('2026-01-02T00:00:00Z') / 1000,
     });
-    // A future until is moved to now
-    expect(parseTimeRange({ since: '2026-01-01', until: '2026-02-03' }, undefined, now).until).toBe(now);
+    // A future until is left out, which means now
+    expect(parseTimeRange({ since: '2026-01-01', until: '2026-02-03' }, undefined, now).until).toBeUndefined();
+    // The format Threads returns
+    expect(parseTimeRange({ since: '2026-01-01T12:00:00+0000' }, undefined, now).since).toBe(
+      Date.parse('2026-01-01T12:00:00Z') / 1000
+    );
+    expect(getMyPostsSchema.safeParse({ since: '2026-01-01T12:00:00+0000' }).success).toBe(true);
     expect(parseTimeRange({}, undefined, now)).toEqual({ since: undefined, until: undefined });
   });
 
@@ -125,7 +130,9 @@ describe('get_my_posts', () => {
 
   it('handles a page without posts, but not a response without a list', async () => {
     respond({ data: [] });
-    expect(await getMyPostsTool(getMyPostsSchema.parse({}))).toEqual({ posts: [], after: undefined });
+    expect(await getMyPostsTool(getMyPostsSchema.parse({}))).toEqual({ posts: [], after: undefined, skipped: undefined });
+    respond({ data: [{ id: '1' }, {}, null] });
+    expect(await getMyPostsTool(getMyPostsSchema.parse({}))).toMatchObject({ posts: [{ id: '1' }], skipped: 2 });
     respond({});
     await expect(getMyPostsTool(getMyPostsSchema.parse({}))).rejects.toThrow('no list of posts');
   });
@@ -197,6 +204,11 @@ describe('get_post_insights', () => {
     expect(result.unavailable).toEqual(['views', 'likes', 'replies', 'reposts', 'quotes', 'shares']);
   });
 
+  it('reports a response without metrics', async () => {
+    respond({});
+    await expect(getPostInsightsTool({ post_id: POST_ID })).rejects.toThrow('no list of metrics');
+  });
+
   it('reports the permission error for posts by others', async () => {
     respond({ error: { message: 'Application does not have permission', code: 10 } }, 400);
     await expect(getPostInsightsTool({ post_id: POST_ID })).rejects.toThrow('lacks the permission');
@@ -242,10 +254,10 @@ describe('get_account_insights', () => {
 
   it('does not report part of a series as the total', async () => {
     const series = [{ value: 2, end_time: '2026-01-01T08:00:00+0000' }, { value: 40 }];
-    respond({ data: [{ name: 'views', values: series }, { name: 'likes', values: series }] });
-    const result = await getAccountInsightsTool(getAccountInsightsSchema.parse({ metrics: ['views', 'likes'] }));
+    respond({ data: [{ name: 'views', values: series }, { name: 'likes', values: series }, { name: 'clicks', link_total_values: [{ value: 1 }] }] });
+    const result = await getAccountInsightsTool(getAccountInsightsSchema.parse({ metrics: ['views', 'likes', 'clicks'] }));
     expect(result.metrics).toEqual({});
-    expect(result.unavailable).toEqual(['views', 'likes']);
+    expect(result.unavailable).toEqual(['views', 'likes', 'clicks']);
   });
 
   it('reports metrics the API left out', async () => {

@@ -44,7 +44,7 @@ fetching a search hit with `get_post`.
 
 - Post IDs must be numeric strings. IDs are too large for a JSON number.
 - Check date ranges in the server: the API's own answers can mislead (see the
-  API notes). A future `until` is moved to now.
+  API notes). A future `until` is left out, which means now.
 - List insight metrics without a value in `unavailable`. Never report them as 0.
 - `get_account_insights` leaves out `follower_demographics` until its response
   has been seen live.

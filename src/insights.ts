@@ -2,6 +2,8 @@
  * Reads insights responses. Metrics are matched by `name`: the `id` uses other names for some.
  */
 
+import { ThreadsClientError } from './errors.js';
+
 export interface RawMetric {
   name?: unknown;
   values?: unknown;
@@ -16,6 +18,7 @@ function asObjects(value: unknown): Record<string, unknown>[] {
 }
 
 export function findMetric(data: unknown, name: string): RawMetric | undefined {
+  if (!Array.isArray(data)) throw new ThreadsClientError('Threads returned no list of metrics.');
   return asObjects(data).find(metric => metric.name === name);
 }
 
@@ -36,9 +39,11 @@ export function dailyValues(metric: RawMetric | undefined): { end_time: string; 
   return daily.length === metric.values.length ? daily : undefined;
 }
 
-/** Totals per link */
-export function linkValues(metric: RawMetric | undefined): { url: string; value: number }[] {
-  return asObjects(metric?.link_total_values).flatMap(({ link_url, value }) =>
+/** Totals per link. Undefined if any entry is unusable. */
+export function linkValues(metric: RawMetric | undefined): { url: string; value: number }[] | undefined {
+  if (!Array.isArray(metric?.link_total_values)) return undefined;
+  const links = asObjects(metric.link_total_values).flatMap(({ link_url, value }) =>
     typeof link_url === 'string' && typeof value === 'number' ? [{ url: link_url, value }] : []
   );
+  return links.length === metric.link_total_values.length ? links : undefined;
 }
