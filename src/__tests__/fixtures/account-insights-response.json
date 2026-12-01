@@ -1,0 +1,88 @@
+{
+  "data": [
+    {
+      "name": "views",
+      "period": "day",
+      "title": "views",
+      "description": "x",
+      "id": "1/insights/views/day",
+      "values": [
+        {
+          "value": 66,
+          "end_time": "2026-01-01T08:00:00+0000"
+        },
+        {
+          "value": 78,
+          "end_time": "2026-01-02T08:00:00+0000"
+        }
+      ]
+    },
+    {
+      "name": "likes",
+      "period": "day",
+      "title": "likes",
+      "description": "x",
+      "id": "1/insights/likes/day",
+      "total_value": {
+        "value": 2
+      }
+    },
+    {
+      "name": "replies",
+      "period": "day",
+      "title": "replies",
+      "description": "x",
+      "id": "1/insights/replies/day",
+      "total_value": {
+        "value": 0
+      }
+    },
+    {
+      "name": "reposts",
+      "period": "day",
+      "title": "reposts",
+      "description": "x",
+      "id": "1/insights/reposts/day",
+      "total_value": {
+        "value": 0
+      }
+    },
+    {
+      "name": "quotes",
+      "period": "day",
+      "title": "quotes",
+      "description": "x",
+      "id": "1/insights/quotes/day",
+      "total_value": {
+        "value": 0
+      }
+    },
+    {
+      "name": "followers_count",
+      "period": "day",
+      "title": "followers_count",
+      "description": "x",
+      "id": "1/insights/followers_count/day",
+      "total_value": {
+        "value": 82
+      }
+    },
+    {
+      "name": "clicks",
+      "period": "day",
+      "title": "clicks",
+      "description": "x",
+      "id": "1/insights/clicks/day",
+      "link_total_values": [
+        {
+          "value": 11,
+          "link_url": "https://example.com/"
+        }
+      ]
+    }
+  ],
+  "paging": {
+    "previous": "https://graph.threads.net/v1.0/me/threads_insights?access_token=TEST-TOKEN-123456&since=1",
+    "next": "https://graph.threads.net/v1.0/me/threads_insights?access_token=TEST-TOKEN-123456&since=2"
+  }
+}

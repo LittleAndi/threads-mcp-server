@@ -17,9 +17,9 @@ This server lets an MCP client work with Threads. It has two goals:
 | `get_profile` | `/profile_lookup` | Official Meta accounts only |
 | `get_profile_posts` | `/profile_posts` | Official Meta accounts only |
 | `get_my_posts` | `/me/threads` | Yes |
-| `get_post` | `/{media-id}` | Own and tester posts only |
+| `get_post` | `/{media-id}` | Own and tester posts, and replies to own posts |
 | `get_post_insights` | `/{media-id}/insights` | Yes |
-| `get_account_insights` | `/{user-id}/threads_insights` | Yes |
+| `get_account_insights` | `/me/threads_insights` | Yes |
 | `get_replies` | `/{media-id}/replies` or `/conversation` | Yes |
 | `get_search_quota` | local counter (no quota endpoint) | Yes |
 
@@ -39,6 +39,17 @@ fetching a search hit with `get_post`.
 - Both endpoints have a limit of 1,000 requests per user per rolling 24 h.
 - `likes_count`, `quotes_count`, `reposts_count` and `views_count` cover the
   past 7 days. `follower_count` is the total.
+
+### Own-data tool details
+
+- Post IDs must be numeric strings. IDs are too large for a JSON number.
+- Check date ranges in the server: the API's own answers can mislead (see the
+  API notes). A future `until` is left out, which means now.
+- List insight metrics without a value in `unavailable`. Never report them as 0.
+- `get_account_insights` leaves out `follower_demographics` until its response
+  has been seen live.
+- Insight results have no `permalink`. They hold metrics, not posts, and adding
+  it would cost an extra request.
 
 ### `search_posts` details
 

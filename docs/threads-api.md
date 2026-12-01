@@ -73,7 +73,7 @@ Explorer or with this server and a real token:
 |---|---|---|
 | `/keyword_search` (`threads_keyword_search`) | Only the authenticated user's **own** posts | All public posts |
 | `/profile_lookup`, `/profile_posts` (`threads_profile_discovery`) | Only @meta, @threads, @instagram and @facebook | Public profiles with 100+ followers |
-| `/{media-id}` for other users' posts (advanced `threads_basic`) | Only posts by Threads **testers** on the app | Public posts |
+| `/{media-id}` for other users' posts (advanced `threads_basic`) | Only posts by Threads **testers** on the app. Live: also a reply to an own post | Public posts |
 | `/{user-id}/mentions` (`threads_manage_mentions`) | Only mentions made by a Threads tester | Public mentions |
 | Own posts, replies, insights | Works in development mode | Same |
 
@@ -230,7 +230,9 @@ Endpoints verified against the official docs on 2026-11-24. See
   (`paging.cursors.before/after`, `since`, `until`, `limit`). `me` works
   as the user ID ([Retrieve user posts](https://developers.facebook.com/documentation/threads/retrieve-and-discover-posts/retrieve-posts)).
 - `GET /{media-id}?fields=...`: a single post. Without advanced
-  `threads_basic`, only posts by Threads testers are retrievable.
+  `threads_basic`, only posts by Threads testers are retrievable. Live, a
+  reply by someone else to our own post was too, see
+  [Live response shapes](#live-response-shapes).
 - Post fields: `id`, `media_product_type`, `media_type` (`TEXT_POST`,
   `IMAGE`, `VIDEO`, `CAROUSEL_ALBUM`, `AUDIO`, `REPOST_FACADE`),
   `media_url`, `permalink`, `text`, `username`, `timestamp`, `shortcode`,
@@ -271,28 +273,63 @@ Endpoints verified against the official docs on 2026-11-24. See
 > access token.** Seen on `/me/threads`. Never return, log or echo them.
 
 - `/me/threads`: `data` array, `paging.cursors` and `paging.next`.
+  - Newest first, and only top-level posts. Replies the user wrote were not
+    in it. `limit=101` was accepted.
+  - Cursor paging with `after` worked. A made-up cursor gave code 100.
+  - `since` before 1688540400, a date in the future and `since` after
+    `until` all gave code 100.
 - `/{media-id}`: a plain object, with no `data` wrapper or `paging`.
+  - Someone else's reply under our own post could be fetched, with
+    `username` and `permalink`, in development mode (one reply tried).
+  - `quoted_post` was not returned for our one quote post.
 - Post objects: `id` is a string, `timestamp` looks like
   `2026-01-01T12:00:00+0000`, and all our own posts had a `permalink`.
   Seen `media_type` values: `TEXT_POST`, `IMAGE`, `CAROUSEL_ALBUM`.
 - `/{media-id}/insights`: `data` array of `{id, name, period, values:
   [{value}], title, description}` with `period: "lifetime"`. Match on
   `name`: the `id` ends in `thread_replies` for `replies` and
-  `thread_shares` for `shares`.
+  `thread_shares` for `shares`. A post by someone else gave code 10.
 - `/me/threads_insights` (no `since`/`until`):
   - `views` has `values: [{value, end_time}]`. We got two daily values,
     with `end_time` at 08:00 UTC.
   - `likes`, `replies`, `reposts`, `quotes` and `followers_count` have
     `total_value.value`. All say `period: "day"`; the response does not
     say which dates a total covers.
+  - `clicks` has `link_total_values: [{value, link_url}]`, including links
+    with 0.
+  - With `since` and `until` the totals change with the range, except
+    `followers_count`, which stayed the same and gave no error. `since` alone
+    runs to now. `until` alone gives the two days up to it.
+  - **Data goes back about 2 years, not to 1712991600.** An earlier `since`,
+    including 1712991600 itself, gave code 100 ("Metrics data is available
+    for the last 2 years"); 725 days back worked. The docs still say 1712991600.
+  - An old `until` on its own (2020) gave code 100, subcode 4279031
+    ("Invalid parameter").
+  - Misleading answers: `since` after `until` gave code 1 (a temporary
+    problem), a future `since` gave the 2-years message, and a future `until`
+    gave `views` values of 0 for days that have not happened.
+  - `end_time` was 07:00 UTC in October and 08:00 in November, so days look
+    like US Pacific days. `views` had a whole day for every Pacific day the
+    range touched, also when it covered only part of one, and the day holding
+    `until` was included. `end_time` looks like the start of its day: the
+    newest value was labelled with the current Pacific day.
+  - Which hours the totals of the other metrics cover is unclear. Narrow
+    ranges returned `views` but left out `likes`.
+  - `follower_demographics` gave code 801, subcode 4279032 ("Invalid
+    operation") with under 100 followers. Its response shape is untested.
   - `paging` has `previous` and `next` URLs using `since`/`until`, with
     an `access_token` parameter and no cursors.
   - Account `replies` was 0 while one of the account's posts showed 1 (a
     reply by the account itself). The cause is unknown, so do not compare
     the two directly.
 - `/{media-id}/replies` and `/conversation`: `data` array, cursors and no
-  `next`. `root_post` and `replied_to` are `{id}` objects. With one direct
-  reply, both returned the same result. Nested replies are untested.
+  `next` unless there is another page. `root_post` and `replied_to` are
+  `{id}` objects.
+  - `/conversation` includes nested replies, flat. Follow `replied_to` to
+    rebuild the tree. On a reply it returned an empty `data`.
+  - Both are newest first; `reverse=false` gives oldest first. `limit` and
+    `after` worked on `/conversation`.
+  - No replies gave `{"data": []}`.
 - Not tested live: profile discovery, token exchange and refresh (the server's refresh is only tested with mocks).
 
 ## Error responses

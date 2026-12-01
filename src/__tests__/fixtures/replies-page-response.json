@@ -1,0 +1,43 @@
+{
+  "data": [
+    {
+      "id": "20000000000000001",
+      "text": "Direct reply",
+      "username": "example_two",
+      "timestamp": "2026-01-01T13:00:00+0000",
+      "permalink": "https://www.threads.com/@example_two/post/def",
+      "media_type": "TEXT_POST",
+      "is_reply": true,
+      "is_quote_post": false,
+      "has_replies": true,
+      "hide_status": "NOT_HUSHED",
+      "root_post": {
+        "id": "10000000000000001"
+      },
+      "replied_to": {
+        "id": "10000000000000001"
+      }
+    },
+    {
+      "id": "20000000000000002",
+      "text": "Nested reply by a private user",
+      "timestamp": "2026-01-01T14:00:00+0000",
+      "media_type": "TEXT_POST",
+      "is_reply": true,
+      "is_quote_post": false,
+      "has_replies": false,
+      "root_post": {
+        "id": "10000000000000001"
+      },
+      "replied_to": {
+        "id": "20000000000000001"
+      }
+    }
+  ],
+  "paging": {
+    "cursors": {
+      "before": "CURSOR_B",
+      "after": "CURSOR_A"
+    }
+  }
+}
