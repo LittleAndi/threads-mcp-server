@@ -22,8 +22,11 @@ own Meta app, you are responsible for that app and its policy.
   configuration and uses it for requests to the Threads API.
 - **Your Threads content and statistics.** Your posts, the replies to them, and the metrics for your posts and account.
 - **Public Threads data.** Posts, profiles and metrics of other people,
-  within the access Meta has given the app. This includes usernames,
-  biographies, post text, media links and permalinks.
+  within the access Meta has given the app. This includes usernames, display
+  names, profile picture links, biographies, verified status, follower and other counts, post text,
+  media links and permalinks.
+- **Token details.** The token check returns your Threads user ID, the granted
+  permissions and the token's dates.
 - **What you ask for.** Search terms, usernames, post IDs and filters. They
   go to the Threads API as part of the request.
 
@@ -60,12 +63,14 @@ The program writes two files on the computer it runs on:
   `~/.threads-mcp-server/search-quota.log`.
 
 Your configuration, such as a `.env` file, holds the token you entered, and
-possibly an app ID and app secret, which the program does not use. The
+possibly an app ID and app secret. The program reads the secret only to keep it out of output, and
+sends neither anywhere. The
 program keeps the token in memory while it runs. If writing the token file is
 interrupted, a `token.json.<random>.tmp` file with the token can remain next to it. The
 program does not save posts, profiles or metrics. Your MCP client may keep
 a history of them. The files stay until you delete them. The access token
-expires if it is not refreshed. I keep no copy of any of this.
+expires if it is not refreshed. I have no access to what is on other people's computers. If I use the program
+myself, my own files and client history can hold data that I have read.
 
 ## Deleting your data
 
@@ -73,7 +78,7 @@ expires if it is not refreshed. I keep no copy of any of this.
    token in memory and can write the files again.
 2. Delete the token file, any `.tmp` files next to it and the search log. Remove
    the token, and any app secret, from your configuration. If you changed their location, look in `THREADS_TOKEN_FILE`
-   and `THREADS_QUOTA_FILE`.
+   and `THREADS_QUOTA_FILE`. Relative paths are relative to the program's folder.
 3. Remove the app's access in Threads: [CHECK THE CURRENT PATH. Invites are
    accepted under Account settings > Website permissions.]
    Deleting the files alone does not revoke the token.
