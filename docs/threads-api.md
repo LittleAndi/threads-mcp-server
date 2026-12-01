@@ -77,8 +77,9 @@ Explorer or with this server and a real token:
 | `/{user-id}/mentions` (`threads_manage_mentions`) | Only mentions made by a Threads tester | Public mentions |
 | Own posts, replies, insights | Works in development mode | Same |
 
-- App Review needs a screencast, a hosted privacy policy and terms of
-  service, and is done per permission. Third-party reports put it at about
+- App Review needs a screencast per permission and a hosted privacy policy.
+  The terms of service URL is required to switch the app to Live mode
+  ([Basic settings](https://developers.facebook.com/documentation/development/create-an-app/app-dashboard/basic-settings)). Third-party reports put it at about
   2–7 working days per permission, with first-round rejections common.
 - **Business verification:** Meta's docs require it for advanced access in
   general, and the tool lists a matching requirement for
@@ -144,10 +145,38 @@ review, while `status` said `UNSUBMITTED` and `history` was empty.
 `api_testing` for `threads_keyword_search` showed 0 calls although we had made
 live searches the day before. Neither is explained.
 
-Still **(unverified)**: whether a sole trader, or a person with no registered
-business, can pass Business Verification (start from
-[About Business Verification](https://www.facebook.com/business/help/1095661473946872),
-which we have not read), and whether reviewers accept a read-only personal tool.
+Open questions, checked again 2026-12-01 against official sources:
+
+- **Can a sole trader, or a person with no registered business, pass Business
+  Verification? (unverified).** The developer docs require a verified Business
+  and say the dashboard offers to create a Business if you have none. They
+  do not define who can pass, and refer to
+  [About Business Verification](https://www.facebook.com/business/help/1095661473946872)
+  for the documents. That article and the
+  [document list](https://www.facebook.com/business/help/159334372093366)
+  returned only their titles to an automated fetch, so the owner has to read
+  them in a browser. Vendor guides found by search contradict each other.
+- **Do reviewers accept a read-only tool? (unverified).** No page we read
+  says a permission needs a writing feature, or that a read-only app is refused. What we found:
+  - Fits: the first allowed usage of `threads_keyword_search` is showing
+    public content that the user searches for. Publishing responses is a separate bullet.
+  - Does not fit: the screencast list for it asks for the "results of the post
+    creation", and for all three permissions the OAuth login and account
+    linking on the app's own platform (permissions reference above).
+  - `threads_profile_discovery` is for competitor analyses only.
+  - Meta tests the app. If reviewers cannot access it, the whole submission is rejected
+    ([App Review process](https://developers.facebook.com/documentation/resp-plat-initiatives/individual-processes/app-review)).
+    The [submission guide](https://developers.facebook.com/documentation/resp-plat-initiatives/appreview/tutorial)
+    wants a publicly available app or instructions on how to access it. How a local
+    stdio server with a user token would be tested is **(unverified)**, and
+    in our view the biggest risk.
+  - Each permission needs a screen recording and a successful call
+    within 30 days before submitting. A permission that the app does not satisfy
+    the allowed usage for is not approved (submission guide).
+  - Meta says App Review is not needed if only people with a role use the app,
+    but public keyword search is still closed without approval (Keyword search page above).
+
+Drafts for the submission are in [app-review/](app-review/README.md).
 
 ## Keyword search — `GET /keyword_search`
 
