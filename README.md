@@ -4,7 +4,7 @@
 
 Read-only MCP server for the [Meta Threads API](https://developers.facebook.com/documentation/threads): search posts, look up profiles, and read your own posts, replies and insights.
 
-> **Status: early development.** The tools for search and for your own posts, replies and insights work. Profile tools are planned. See [docs/design.md](docs/design.md) and the [v0.1.0 milestone](https://github.com/LittleAndi/threads-mcp-server/milestone/1).
+> **Status: early development.** The tools for search, profiles and your own posts, replies and insights work. See [docs/design.md](docs/design.md) and the [v0.1.0 milestone](https://github.com/LittleAndi/threads-mcp-server/milestone/1).
 
 ## Read this first: App Review limits what search can see
 
@@ -34,8 +34,8 @@ Profile lookup and profile posts have a separate limit of 1,000 requests per use
 | `get_account_insights` | Available | Metrics for your account | Yes |
 | `search_posts` | Available | Keyword or topic-tag search, one page per call | Own posts only |
 | `get_search_quota` | Available | Search queries made by this server in the last 24 hours | Yes |
-| `get_profile` | Planned | Public profile info | Official Meta accounts only |
-| `get_profile_posts` | Planned | Posts of a profile | Official Meta accounts only |
+| `get_profile` | Available | Public profile info, with 7-day counts | Official Meta accounts only |
+| `get_profile_posts` | Available | Posts of a profile | Official Meta accounts only |
 
 Every post in a result includes its `permalink` when the API returns one. It is left out for some posts, such as replies by private users.
 

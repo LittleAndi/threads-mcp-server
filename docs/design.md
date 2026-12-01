@@ -38,7 +38,14 @@ fetching a search hit with `get_post`.
   at least 100 followers work. The tool descriptions must say so.
 - Both endpoints have a limit of 1,000 requests per user per rolling 24 h.
 - `likes_count`, `quotes_count`, `reposts_count` and `views_count` cover the
-  past 7 days. `follower_count` is the total.
+  past 7 days. `follower_count` is the total. The tool returns the 7-day
+  counts, and `replies_count`, in a `past_7_days` object.
+- Usernames: an optional leading `@` is removed, then letters, digits, `.`
+  and `_` are allowed. No length check.
+- Code 10 gets its own message: a profile that does not exist and one the app
+  may not see give the same error. Other errors are as for all tools.
+- Neither tool adds a profile link. The API returns none, and posts have a
+  `permalink`.
 
 ### Own-data tool details
 
