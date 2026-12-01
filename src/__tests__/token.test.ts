@@ -38,13 +38,20 @@ describe('token loader', () => {
 
   const closeToExpiry = { is_valid: true, issued_at: NOW - 55 * DAY, expires_at: NOW + 5 * DAY };
 
-  it('uses the configured token when nothing is stored, or the file is broken', async () => {
+  it('uses the configured token when nothing is stored', async () => {
     expect(await token.getAccessToken(config)).toBe(config.accessToken);
+  });
+
+  it('reports a broken token file and does not refresh or overwrite it', async () => {
+    const mockFetch = mockApi(closeToExpiry);
     for (const content of ['not json', 'null', '{"accessToken":1}']) {
       config.tokenFile = join(dir, 'token.json');
       await writeFile(config.tokenFile, content);
-      expect(await token.getAccessToken(config)).toBe(config.accessToken);
+      await expect(token.getAccessToken(config)).rejects.toThrow('token file could not be read');
+      await expect(token.refreshTokenIfNeeded(config, NOW)).rejects.toThrow('token file could not be read');
+      expect(await readFile(config.tokenFile, 'utf8')).toBe(content);
     }
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it('refreshes a token that is close to expiry and stores it', async () => {

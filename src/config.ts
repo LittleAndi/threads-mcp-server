@@ -30,7 +30,7 @@ export interface Config {
  */
 export function loadDotEnv(path = join(PROJECT_ROOT, '.env')): void {
   try {
-    for (const [key, value] of Object.entries(parseEnv(readFileSync(path, 'utf8')))) {
+    for (const [key, value] of Object.entries(parseEnv(readFileSync(path, 'utf8').replace(/^\uFEFF/, '')))) {
       if (!process.env[key]?.trim()) process.env[key] = value;
     }
   } catch (error) {

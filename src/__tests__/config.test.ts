@@ -59,7 +59,7 @@ describe('loadDotEnv', () => {
       expect(() => loadDotEnv(join(dir, 'missing'))).not.toThrow();
 
       vi.stubEnv('THREADS_ACCESS_TOKEN', TOKEN);
-      await writeFile(join(dir, '.env'), 'THREADS_ACCESS_TOKEN=from-file\n');
+      await writeFile(join(dir, '.env'), '\uFEFFTHREADS_ACCESS_TOKEN=from-file\n');
       loadDotEnv(join(dir, '.env'));
       expect(process.env.THREADS_ACCESS_TOKEN).toBe(TOKEN);
 

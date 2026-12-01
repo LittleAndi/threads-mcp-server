@@ -45,6 +45,10 @@ async function main() {
   // Start even without valid config, so clients can list the tools. Calls then return the error.
   try {
     loadDotEnv();
+  } catch (error) {
+    console.error(safeErrorMessage(error));
+  }
+  try {
     loadConfig();
   } catch (error) {
     console.error(`Configuration problem: ${safeErrorMessage(error)}`);

@@ -68,7 +68,9 @@ function toClientError(error: GraphError, status: number): ThreadsClientError {
 /** Node's fetch only says "fetch failed"; the reason is in `cause`. */
 function networkError(error: unknown): ThreadsClientError {
   const cause = error instanceof Error ? error.cause : undefined;
-  const reason = cause instanceof Error ? ` (${safeErrorMessage(cause)})` : '';
+  // An AggregateError (all addresses refused) has a code but no message
+  const detail = cause instanceof Error ? safeErrorMessage(cause) || (cause as NodeJS.ErrnoException).code : undefined;
+  const reason = detail ? ` (${detail})` : '';
   return new ThreadsClientError(`Network error calling the Threads API: ${safeErrorMessage(error)}${reason}`);
 }
 

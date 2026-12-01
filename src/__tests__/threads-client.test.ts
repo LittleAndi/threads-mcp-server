@@ -125,6 +125,10 @@ describe('Threads client', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error(`failed https://x/?access_token=${TOKEN}&a=1`)));
     vi.mocked(fetch).mockRejectedValueOnce(new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND') }));
     await expect(threadsGet(['me'])).rejects.toThrow('fetch failed (getaddrinfo ENOTFOUND)');
+    vi.mocked(fetch).mockRejectedValueOnce(
+      new TypeError('fetch failed', { cause: Object.assign(new AggregateError([]), { code: 'ECONNREFUSED' }) })
+    );
+    await expect(threadsGet(['me'])).rejects.toThrow('fetch failed (ECONNREFUSED)');
     const networkError = await failure(threadsGet(['me']));
     expect(networkError.message).toContain('Network error');
     expect(networkError.message).not.toContain(TOKEN);

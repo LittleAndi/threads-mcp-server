@@ -40,10 +40,15 @@ async function readStored(path: string): Promise<StoredToken | undefined> {
       registerSecret(parsed.accessToken);
       return { accessToken: parsed.accessToken, source: parsed.source };
     }
-  } catch {
-    // Missing or unreadable: fall back to the configured token
+  } catch (error) {
+    const { code } = error as NodeJS.ErrnoException;
+    if (code === 'ENOENT' || code === 'ENOTDIR') return undefined;
   }
-  return undefined;
+  // Do not fall back to the configured token: it may have expired since, and
+  // refreshing it would overwrite the stored one
+  throw new ThreadsClientError(
+    'The token file could not be read. Check its permissions, or delete it to use THREADS_ACCESS_TOKEN (see THREADS_TOKEN_FILE).'
+  );
 }
 
 async function writeStored(path: string, token: StoredToken): Promise<void> {
