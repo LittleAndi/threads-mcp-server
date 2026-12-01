@@ -213,7 +213,11 @@ server.registerTool(
       `Fields the API leaves out are missing, which is not the same as zero. profile_picture_url is a temporary link. ` +
       `${PROFILE_NOTE} ${ERROR_NOTE}`,
     inputSchema: getProfileSchema,
-    annotations: { title: 'Get Profile', ...READONLY_ANNOTATIONS },
+    annotations: {
+      title: 'Get Profile',
+      ...READONLY_ANNOTATIONS,
+      idempotentHint: false, // uses quota
+    },
   },
   withErrorHandling(getProfileTool)
 );
@@ -226,7 +230,11 @@ server.registerTool(
       `get_post may not be able to fetch these posts, because that needs other access. ` +
       `${PROFILE_NOTE} ${PAGING_NOTE} Each page is another request. ${POST_NOTE} ${ERROR_NOTE}`,
     inputSchema: getProfilePostsSchema,
-    annotations: { title: 'Get Profile Posts', ...READONLY_ANNOTATIONS },
+    annotations: {
+      title: 'Get Profile Posts',
+      ...READONLY_ANNOTATIONS,
+      idempotentHint: false, // uses quota
+    },
   },
   withErrorHandling(getProfilePostsTool)
 );
