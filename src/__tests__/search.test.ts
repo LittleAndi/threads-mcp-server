@@ -79,6 +79,7 @@ describe('search tools', () => {
   it.each([
     ['tag', '#mcp', 'mcp'],
     ['tag', '# AI Threads', 'AI Threads'],
+    ['tag', '##mcp', 'mcp'],
     ['tag', 'c#', 'c#'],
     ['keyword', '#mcp', '#mcp'],
   ])('in %s mode sends %j as %j', async (mode, query, q) => {
@@ -87,9 +88,9 @@ describe('search tools', () => {
     expect(mockFetch.mock.calls[0][0].searchParams.get('q')).toBe(q);
   });
 
-  it('rejects a tag that is only a # before searching', async () => {
+  it.each(['#', '##', '# #'])('rejects the tag %j before searching', async query => {
     const mockFetch = respond({ data: [] });
-    await expect(run({ query: '#', mode: 'tag' })).rejects.toThrow('no topic tag');
+    await expect(run({ query, mode: 'tag' })).rejects.toThrow('no topic tag');
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
