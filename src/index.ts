@@ -46,7 +46,7 @@ const POST_NOTE =
 const PROFILE_NOTE =
   'Without App Review of threads_profile_discovery, only some official Meta accounts work (such as meta, threads, instagram ' +
   'and facebook); with it, public profiles with at least 100 followers. Without App Review, a profile that is not accessible ' +
-  'and one that does not exist have given the same error. Give the full username (case does not matter); partial names do not match. ' +
+  'and one that does not exist have given the same error. Give the full username (case does not matter); it must match exactly, so partial names do not work. ' +
   'Limit: 1,000 profile requests per user in a rolling 24 hours. Assume every call counts, failed ones too, and that ' +
   'get_profile and get_profile_posts share it, so do not loop over many profiles.';
 
@@ -226,7 +226,8 @@ server.registerTool(
   'get_profile_posts',
   {
     description:
-      `List posts of a public Threads profile by username, newest first. Reposts are listed with media_type REPOST_FACADE and without text. No engagement counts per post; get_profile has 7-day totals. ` +
+      `List posts of a public Threads profile by username, newest first in the posts checked. Reposts are listed with ` +
+      `media_type REPOST_FACADE and without text. No replies were seen in testing, so do not read it as all activity. No engagement counts per post; get_profile has 7-day totals. ` +
       `get_post may not be able to fetch these posts, because that needs other access. ` +
       `${PROFILE_NOTE} ${PAGING_NOTE} Each page is another request. ${POST_NOTE} ${ERROR_NOTE}`,
     inputSchema: getProfilePostsSchema,

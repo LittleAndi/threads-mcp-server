@@ -134,7 +134,7 @@ describe('profile errors', () => {
     ]) {
       respond({ error: { message: 'Application does not have permission', code: 10, error_subcode: 4279067 } }, 400);
       await expect(call()).rejects.toMatchObject({
-        message: expect.stringMatching(/10\/4279067.*App Review.*100 followers.*does not exist/),
+        message: expect.stringMatching(/10\/4279067.*App Review.*100 followers.*does not exist.*Threads says: Application does not/),
         code: 10,
         subcode: 4279067,
       });

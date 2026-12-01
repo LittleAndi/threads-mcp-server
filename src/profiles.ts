@@ -27,11 +27,13 @@ export async function profileGet<T>(
     return await threadsGet<T>([endpoint], { username: username.replace(/^@/, ''), ...params });
   } catch (error) {
     if (!(error instanceof ThreadsClientError) || error.code !== 10 || error.subcode !== REFUSED_SUBCODE) throw error;
+    const said = error.message.match(/ Threads says: .*$/s)?.[0] ?? '';
     // Unknown and refused usernames gave the same error, so the message must not pick one
     throw new ThreadsClientError(
       `Threads refused access to this profile (code ${error.code}/${error.subcode}). Without App Review of threads_profile_discovery only some official ` +
         'Meta accounts work, such as meta, threads, instagram and facebook; with it, public profiles with at least 100 followers. ' +
-        'Without App Review, a username that does not exist has given the same error; a token without threads_profile_discovery may too.',
+        'Without App Review, a username that does not exist has given the same error; a token without threads_profile_discovery may too.' +
+        said,
       error.statusCode,
       error.code,
       error.subcode

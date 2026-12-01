@@ -43,7 +43,7 @@ fetching a search hit with `get_post`.
   is not documented.
 - Usernames: an optional leading `@` is removed, then letters, digits, `.`
   and `_` are allowed. No length check.
-- Code 10 gets its own message: a profile that does not exist and one the app
+- Code 10 with subcode 4279067 gets its own message: a profile that does not exist and one the app
   may not see give the same error. Other errors are as for all tools.
 - Neither tool adds a profile link. The API returns none, and posts have a
   `permalink`.

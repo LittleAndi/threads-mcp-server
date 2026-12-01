@@ -227,8 +227,11 @@ which we have not read), and whether reviewers accept a read-only personal tool.
   `quotes_count`, `reposts_count` and `views_count` cover the past 7 days;
   `follower_count` is the total. The doc's example response also shows
   `replies_count`, which its field table omits. Its period is **(unverified)**.
+- The username must be an exact match
+  ([Threads profiles](https://developers.facebook.com/documentation/threads/threads-profiles)).
 - Live, 2026-12-01 (@meta and @threads, standard access):
-  - `profile_lookup` returns a plain object, with all documented fields and
+  - `profile_lookup` (called without `fields`, which the docs do not list as a
+    parameter) returns a plain object, with all documented fields and
     `replies_count` when no `fields` is sent. `profile_picture_url` is a
     signed, temporary link.
   - The username is not case-sensitive. With a leading `@` the request is
@@ -237,7 +240,8 @@ which we have not read), and whether reviewers accept a read-only personal tool.
     give the same error: code 10, subcode 4279067. It does not say which one
     it is. What approved access returns for them is **(unverified)**.
   - `profile_posts` has `data`, cursors and `next`. Paging with `after`
-    worked. Newest first in the 50 posts checked. `is_reply` and `topic_tag` were returned, although the User
+    worked, and so did `since` and `until` with `limit=100` (26 posts, all in
+    the range). Newest first in the 50 posts checked. `is_reply` and `topic_tag` were returned, although the User
     reference does not list them.
   - In 26 posts of one profile there were no replies, but there were
     `REPOST_FACADE` posts, without `text`. All had a `permalink`.
