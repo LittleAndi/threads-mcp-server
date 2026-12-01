@@ -77,7 +77,12 @@ fetching a search hit with `get_post`.
   over the last 24 h against 2,200. This misses searches made by other apps.
   `/me?fields=recently_searched_keywords` might cover those too, but it is
   not yet shown to be complete (see the API notes).
-- Store the log in a small local file (path configurable). No database.
+- Store the log in a small local file (`THREADS_QUOTA_FILE`), one timestamp per
+  line. No database. Lines are appended so several server processes can share
+  it, and it is never pruned. A file with other content is reported and never
+  changed.
+- If the log cannot be read, a search still returns its results, with
+  `quota_used_24h: null` and a `quota_warning`.
 
 ### Token handling
 

@@ -2,14 +2,14 @@
 
 /**
  * Threads MCP Server
- * Read-only access to the Meta Threads API. Search and profile tools are added in #7 and #8.
+ * Read-only access to the Meta Threads API. Profile tools are added in #8.
  */
 
 import { createRequire } from 'node:module';
 import { McpServer } from '@modelcontextprotocol/server';
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 
-import { loadConfig, loadDotEnv } from './config.js';
+import { loadConfig, loadDotEnv, loadSearchScope } from './config.js';
 import { safeErrorMessage } from './redact.js';
 import { refreshTokenIfNeeded } from './token.js';
 import { withErrorHandling } from './tool-result.js';
@@ -24,6 +24,10 @@ import {
   getPostTool,
   getRepliesSchema,
   getRepliesTool,
+  getSearchQuotaSchema,
+  getSearchQuotaTool,
+  searchPostsSchema,
+  searchPostsTool,
 } from './tools/index.js';
 
 const ERROR_NOTE =
@@ -45,6 +49,28 @@ const READONLY_ANNOTATIONS = {
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
+
+// Before the tools are registered: their descriptions depend on it
+try {
+  loadDotEnv();
+} catch (error) {
+  console.error(safeErrorMessage(error));
+}
+
+/** Says whose posts search covers. An invalid setting makes the calls fail, so this must not. */
+function searchScopeNote(): string {
+  try {
+    if (loadSearchScope() === 'public') {
+      return 'Configured for public search: covers all public posts, provided Meta has approved the app for it.';
+    }
+  } catch (error) {
+    return safeErrorMessage(error);
+  }
+  return (
+    "Results are limited to the authenticated user's own posts until Meta approves the app in App Review, so an " +
+    'empty result says nothing about what other people have posted.'
+  );
+}
 
 const server = new McpServer({
   name: 'threads-mcp-server',
@@ -128,6 +154,45 @@ server.registerTool(
   withErrorHandling(getRepliesTool)
 );
 
+server.registerTool(
+  'search_posts',
+  {
+    description:
+      `Search Threads posts by keyword or topic tag. ${searchScopeNote()} ` +
+      `meta.scope in the result says which scope was configured (own_posts or public). An empty result may also mean ` +
+      `Threads filtered a sensitive keyword (meta.possibly_filtered), so do not report it as proof that no posts exist. ` +
+      `An empty page after one with posts only means there are no more. ` +
+      `Returns no engagement counts. Includes replies (is_reply). Returns one page; pass meta.after as after to get the ` +
+      `next one, only when it is needed. Searches with results use a quota of 2,200 per user in a rolling 24 hours, ` +
+      `shared across all apps, so avoid repeated or speculative searches. meta.quota_used_24h counts this server's own ` +
+      `searches only, and is null if its log could not be read. ${POST_NOTE} ${ERROR_NOTE}`,
+    inputSchema: searchPostsSchema,
+    annotations: {
+      title: 'Search Posts',
+      ...READONLY_ANNOTATIONS,
+      idempotentHint: false, // uses quota
+    },
+  },
+  withErrorHandling(searchPostsTool)
+);
+
+server.registerTool(
+  'get_search_quota',
+  {
+    description:
+      `Get how many search_posts calls with results this server has made in the last 24 hours, against the Threads ` +
+      `limit of 2,200. This is a local count: Threads does not report the real usage, and searches made by other apps ` +
+      `are not included, so the remaining quota can be lower than it looks. Makes no API call and uses no quota.`,
+    inputSchema: getSearchQuotaSchema,
+    annotations: {
+      title: 'Get Search Quota',
+      ...READONLY_ANNOTATIONS,
+      openWorldHint: false,
+    },
+  },
+  withErrorHandling(getSearchQuotaTool)
+);
+
 // stdout carries the MCP protocol, so messages go to stderr
 async function checkToken(): Promise<void> {
   try {
@@ -148,12 +213,13 @@ async function main() {
   await server.connect(transport);
   console.error('Threads MCP server running on stdio');
 
-  // Start even without valid config, so clients can list the tools. Calls then return the error.
   try {
-    loadDotEnv();
+    loadSearchScope();
   } catch (error) {
-    console.error(safeErrorMessage(error));
+    console.error(`Configuration problem: ${safeErrorMessage(error)}`); // only affects search
   }
+
+  // Start even without valid config, so clients can list the tools. Calls then return the error.
   try {
     loadConfig();
   } catch (error) {

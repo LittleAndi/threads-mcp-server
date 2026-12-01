@@ -4,7 +4,7 @@
 
 Read-only MCP server for the [Meta Threads API](https://developers.facebook.com/documentation/threads): search posts, look up profiles, and read your own posts, replies and insights.
 
-> **Status: early development.** The tools for your own posts, replies and insights work. Search and profile tools are planned. See [docs/design.md](docs/design.md) and the [v0.1.0 milestone](https://github.com/LittleAndi/threads-mcp-server/milestone/1).
+> **Status: early development.** The tools for search and for your own posts, replies and insights work. Profile tools are planned. See [docs/design.md](docs/design.md) and the [v0.1.0 milestone](https://github.com/LittleAndi/threads-mcp-server/milestone/1).
 
 ## Read this first: App Review limits what search can see
 
@@ -32,8 +32,8 @@ Profile lookup and profile posts have a separate limit of 1,000 requests per use
 | `get_replies` | Available | Replies to one of your posts, direct or the whole conversation | Yes |
 | `get_post_insights` | Available | Metrics for one of your posts | Yes |
 | `get_account_insights` | Available | Metrics for your account | Yes |
-| `search_posts` | Planned | Keyword or topic-tag search | Own posts only |
-| `get_search_quota` | Planned | Search queries made by this server in the last 24 hours | Yes |
+| `search_posts` | Available | Keyword or topic-tag search, one page per call | Own posts only |
+| `get_search_quota` | Available | Search queries made by this server in the last 24 hours | Yes |
 | `get_profile` | Planned | Public profile info | Official Meta accounts only |
 | `get_profile_posts` | Planned | Posts of a profile | Official Meta accounts only |
 
@@ -75,6 +75,8 @@ Every post in a result includes its `permalink` when the API returns one. It is 
 | `THREADS_APP_ID`, `THREADS_APP_SECRET` | No | Not used by the server yet |
 | `THREADS_API_BASE` | No | Default `https://graph.threads.net/v1.0`. Only `graph.threads.net` and `graph.threads.com` are accepted |
 | `THREADS_TOKEN_FILE` | No | Where a refreshed token is stored. Default `~/.threads-mcp-server/token.json` |
+| `THREADS_SEARCH_SCOPE` | No | `own` (default) or `public`. Set it to `public` once Meta has approved your app for keyword search. It only changes how results are described, not what Threads returns |
+| `THREADS_QUOTA_FILE` | No | Where searches are counted. Default `~/.threads-mcp-server/search-quota.log`. The limit is per Threads user, so use one file per account |
 
 On startup and once a day the server checks the token. If it is more than 24 hours old and expires within 7 days, the server refreshes it and stores the new one **in plain text** in the token file, so keep that file private. A stored token is ignored once you change `THREADS_ACCESS_TOKEN`. An expired token cannot be refreshed: create a new one.
 
