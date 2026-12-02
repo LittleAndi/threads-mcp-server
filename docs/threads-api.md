@@ -319,8 +319,10 @@ Endpoints verified against the official docs on 2026-11-24. See
   only), `reposts`, `quotes`,
   `followers_count`, `clicks` (per link), `follower_demographics` (100+
   followers; needs one `breakdown`: `country`, `city`, `age` or `gender`).
-  `since`/`until` must be on or after 1712991600. `followers_count` and
-  `follower_demographics` do not support `since`/`until`. If both are
+  The docs say `since`/`until` must be on or after 1712991600; live, only
+  about the last 2 years worked (see [Live response shapes](#live-response-shapes)).
+  The Guide says `followers_count` and `follower_demographics` do not support
+  `since`/`until`; live, `followers_count` accepted a range and ignored it. If both are
   omitted, the range is yesterday through today.
 - **Metric names and the follower split, checked 2026-12-02**
   ([#3](https://github.com/LittleAndi/threads-mcp-server/issues/3)). We read
@@ -332,8 +334,10 @@ Endpoints verified against the official docs on 2026-11-24. See
     Media: `views`, `likes`, `replies`, `reposts`, `quotes`, `shares`.
     User: `views`, `likes`, `replies`, `reposts`, `quotes`, `clicks`,
     `followers_count`, `follower_demographics`. The Guide lists the same
-    names. Responses use the same names in `name`; only the `id` differs
-    (see [Live response shapes](#live-response-shapes)).
+    names. Live responses used the same names in `name`; only the `id`
+    differs (see [Live response shapes](#live-response-shapes)). This was
+    seen for every metric except `follower_demographics`, whose response
+    shape is untested.
   - **No follower vs non-follower split in the docs.** Neither page has a metric, a
     `breakdown` value or a parameter that splits views (or anything else) by
     followers and non-followers. The only `breakdown` is on
@@ -345,7 +349,8 @@ Endpoints verified against the official docs on 2026-11-24. See
     added to media insights 2024-10-28 and `clicks` to user insights
     2025-07-02. Profiles without a linked
     Instagram account could not get `followers_count` or
-    `follower_demographics` from 2025-09-23; access was restored on 2026-01-30.
+    `follower_demographics` from 2025-09-23; access was restored on 2026-01-30
+    (Changelog entries of those dates). Not tested live with such a profile.
   - Small differences between the pages: the Reference does not list the
     `breakdown` parameter and only says `follower_demographics` ignores
     `since`/`until`; the Guide says it for `followers_count` too, which
