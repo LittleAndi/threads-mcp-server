@@ -208,7 +208,7 @@ Input: {}
 
 ```bash
 npm install
-npm run typecheck
+npm run typecheck   # source, then tests (tsconfig.test.json)
 npm test
 npm run build
 ```

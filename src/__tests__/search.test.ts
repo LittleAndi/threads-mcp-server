@@ -2,7 +2,7 @@ import { appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/pro
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import searchFixture from './fixtures/keyword-search-response.json';
+import searchFixture from './fixtures/keyword-search-response.json' with { type: 'json' };
 import { loadSearchScope } from '../config.js';
 
 const TOKEN = 'SEARCH-TOKEN-123456';
