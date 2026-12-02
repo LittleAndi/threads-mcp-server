@@ -460,7 +460,8 @@ Verified against [Long-lived tokens](https://developers.facebook.com/documentati
   The code is valid for 1 h. `POST https://graph.threads.com/oauth/access_token`
   with `client_id`, `client_secret`, `grant_type=authorization_code`,
   `redirect_uri` (exact match) and `code` returns `{access_token,
-  token_type, user_id}`. The README walks through it.
+  token_type, user_id}`. The README walks through it. These steps are taken
+  from the docs; they were not repeated for this project's live tests.
 - Short-lived token: 1 h. Exchange it for a long-lived token (60 days).
   Expired short-lived tokens cannot be exchanged.
 - A long-lived token can be refreshed once it is at least **24 h old** and

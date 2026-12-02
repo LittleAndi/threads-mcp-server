@@ -127,7 +127,7 @@ The token is tied to this app and this Threads account. Never commit it or paste
 | Variable | Required | Description |
 |---|---|---|
 | `THREADS_ACCESS_TOKEN` | Yes | Long-lived user token |
-| `THREADS_APP_ID` | No | Not used by the server. Only needed for the token steps above |
+| `THREADS_APP_ID` | No | Not read by the server. The token steps above need the app ID, but you type it into the commands yourself |
 | `THREADS_APP_SECRET` | No | Not used for API calls. If set, it is kept out of logs and error messages |
 | `THREADS_API_BASE` | No | Default `https://graph.threads.net/v1.0`. Only `graph.threads.net` and `graph.threads.com` are accepted |
 | `THREADS_TOKEN_FILE` | No | Where a refreshed token is stored. Default `~/.threads-mcp-server/token.json` |
@@ -148,7 +148,7 @@ Tokens and the app secret are never logged or included in tool output.
 
 ## Example prompts
 
-Ask your MCP client in plain language. The tool calls below are what a client would typically make.
+Ask your MCP client in plain language. The tool calls below are what a client would typically make. The dates are examples.
 
 ### What did I post this week, and how did it do?
 
@@ -167,7 +167,7 @@ Tool: get_replies
 Input: { "post_id": "<id>", "depth": "all" }
 ```
 
-`depth: "all"` returns the whole conversation as a flat list. `replied_to_id` gives each reply's parent.
+`depth: "all"` returns the whole conversation as a flat list for a root post. `replied_to_id` gives each reply's parent. If the post is itself a reply, use `depth: "direct"`: `all` comes back empty for replies.
 
 ### How many profile views did I get in November?
 
