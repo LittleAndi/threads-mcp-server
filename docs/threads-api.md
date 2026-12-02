@@ -9,6 +9,10 @@ call, another source or an actual review.
 development mode with standard access, calling with the maintainer's own
 account and posts. They are small samples. IDs and text are not recorded here.
 
+An **end-to-end run** on 2026-12-02 called each of the server's nine tools
+once through the built server over stdio, with the same app and account.
+See [End-to-end test](#end-to-end-test-2026-12-02).
+
 Docs: https://developers.facebook.com/documentation/threads
 Changelog: https://developers.facebook.com/documentation/threads/changelog
 
@@ -397,6 +401,31 @@ Endpoints verified against the official docs on 2026-11-24. See
   - No replies gave `{"data": []}`.
 - Not tested live: token exchange and refresh (the server's refresh is only tested with mocks).
 
+## End-to-end test, 2026-12-02
+
+The built server (`dist/index.js`) was started over stdio and sent
+`initialize`, `tools/list` and one `tools/call` per tool, with the
+maintainer's long-lived token. App in development mode with standard access.
+No IDs or text are recorded here.
+
+- `tools/list` returned all nine tools. Every call succeeded; none returned
+  `isError`.
+- `get_my_posts`: 5 posts and an `after` cursor. `get_post` on an own
+  `IMAGE` post also returned `media_url` and `alt_text`.
+- `get_post_insights`: all six metrics had values, `period: "lifetime"`.
+- `get_replies` with `direct` and `all` on the same post: the same single reply.
+- `get_account_insights` without a range: `views` with two daily values
+  (`end_time` 08:00 UTC), plus `likes`, `replies`, `reposts`, `quotes` and
+  `followers_count`. Matches the shapes above.
+- `get_profile` for `threads`: every field, including `replies_count` and all
+  four 7-day counts. `get_profile_posts` for `threads` included a
+  `REPOST_FACADE`.
+- `search_posts` (one keyword search, `recent`): only own posts, `meta.scope:
+  own_posts`, and the local count went to 1. `get_search_quota` reported it.
+- The startup token check did not refresh: the token was not close to
+  expiry. Refresh against the live API is still untested
+  ([#17](https://github.com/LittleAndi/threads-mcp-server/issues/17)).
+
 ## Error responses
 
 Live, 2026-12-01: errors are `{"error": {message, type, code, error_subcode?,
@@ -424,6 +453,14 @@ fbtrace_id}}`. `type` was `OAuthException` or `THApiException`.
 
 Verified against [Long-lived tokens](https://developers.facebook.com/documentation/threads/get-started/long-lived-tokens).
 
+- Getting a token ([Get access tokens](https://developers.facebook.com/documentation/threads/get-started/get-access-tokens-and-permissions)):
+  open `https://threads.com/oauth/authorize` with `client_id`,
+  `redirect_uri`, `scope` (comma-separated) and `response_type=code`.
+  Threads redirects with `?code=...#_`; the `#_` is not part of the code.
+  The code is valid for 1 h. `POST https://graph.threads.com/oauth/access_token`
+  with `client_id`, `client_secret`, `grant_type=authorization_code`,
+  `redirect_uri` (exact match) and `code` returns `{access_token,
+  token_type, user_id}`. The README walks through it.
 - Short-lived token: 1 h. Exchange it for a long-lived token (60 days).
   Expired short-lived tokens cannot be exchanged.
 - A long-lived token can be refreshed once it is at least **24 h old** and
