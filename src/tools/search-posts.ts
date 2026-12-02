@@ -8,7 +8,7 @@ import { dateSchema, EARLIEST_POST_TIME, parseTimeRange } from '../time-range.js
 
 export const searchPostsSchema = z.object({
   query: z.string().trim().min(1).describe('Keyword(s) to search for, or a topic tag when mode is "tag" (with or without a leading #)'),
-  mode: z.enum(['keyword', 'tag']).default('keyword').describe('Search post text ("keyword") or topic tags ("tag"). "tag" also returns posts that only mention the word (seen on own posts, untested on public posts): a post is tagged with the query only when its topic_tag equals it (case-insensitive); others only mention the word.'),
+  mode: z.enum(['keyword', 'tag']).default('keyword').describe('Search post text ("keyword") or topic tags ("tag"). "tag" also returns posts that only mention the word (seen on own posts, untested on public posts): a post is tagged with the query only when its topic_tag is that tag; others only mention the word.'),
   sort: z.enum(['top', 'recent']).default('top').describe('Most popular or most recent first'),
   media_type: z.enum(['text', 'image', 'video']).optional().describe('Only posts of this type. Omit for all.'),
   since: dateSchema
