@@ -334,16 +334,18 @@ Endpoints verified against the official docs on 2026-11-24. See
     `followers_count`, `follower_demographics`. The Guide lists the same
     names. Responses use the same names in `name`; only the `id` differs
     (see [Live response shapes](#live-response-shapes)).
-  - **No follower vs non-follower split.** Neither page has a metric, a
+  - **No follower vs non-follower split in the docs.** Neither page has a metric, a
     `breakdown` value or a parameter that splits views (or anything else) by
     followers and non-followers. The only `breakdown` is on
     `follower_demographics` (`country`, `city`, `age`, `gender`), and it
     describes followers, not who viewed. The Changelog has no entry adding
-    such a split, so the API does not offer one.
-  - Changelog history: user insights launched 2024-04-26, `shares` was
-    added 2024-10-28 and `clicks` 2025-07-02. Profiles without a linked
+    such a split. This comes from the docs only; no undocumented
+    `breakdown` values were tried live.
+  - Changelog history: user insights launched 2024-04-26. `shares` was
+    added to media insights 2024-10-28 and `clicks` to user insights
+    2025-07-02. Profiles without a linked
     Instagram account could not get `followers_count` or
-    `follower_demographics` from 2025-09-23 until 2026-01-30, when they could.
+    `follower_demographics` from 2025-09-23; access was restored on 2026-01-30.
   - Small differences between the pages: the Reference does not list the
     `breakdown` parameter and only says `follower_demographics` ignores
     `since`/`until`; the Guide says it for `followers_count` too, which
