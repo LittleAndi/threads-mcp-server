@@ -189,7 +189,7 @@ Drafts for the submission are in [app-review/](app-review/README.md).
 | `since` / `until` | Unix ts or strtotime string. `since` ≥ 1688540400, `until` ≤ now |
 | `limit` | Default 25, max 100 |
 | `author_username` | Exact match, no `@` |
-| `fields` | e.g. `id,text,media_type,permalink,timestamp,username,has_replies,is_quote_post,is_reply` |
+| `fields` | e.g. `id,text,media_type,permalink,timestamp,username,has_replies,is_quote_post,is_reply`. `topic_tag` also works (live). |
 
 - `owner` is never returned. No engagement counts in search results.
 - Sensitive or offensive keywords return an **empty array**. Report that
@@ -215,6 +215,10 @@ Drafts for the submission are in [app-review/](app-review/README.md).
     `topic_tag` values come back without one. `search_posts` strips it in tag mode.
   - It does not match only topic tags. The same query also returned an own post
     with no `topic_tag` whose text has the word.
+  - `topic_tag` is accepted in `fields` and returned (live 2026-12-02, query
+    `twitch` on own posts): the tagged post had `topic_tag: "twitch"`, and the
+    post that only had the word in its text had no `topic_tag`. `search_posts`
+    requests it, so tagged hits can be told from mentions.
   - Not tested: `#` in keyword mode, and whether public results behave the same.
 - A search with no matches returned `{"data": []}` with no `paging`. A
   filtered sensitive keyword has not been tested.

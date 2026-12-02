@@ -67,13 +67,15 @@ fetching a search hit with `get_post`.
 - Accept `author` with or without a leading `@` and strip it.
 - In tag mode, strip leading `#` characters and whitespace, and reject a query
   with nothing left: a query with a leading `#` returns nothing (see the API
-  notes). Keyword mode sends the query as typed.
+  notes). Keyword mode sends the query as typed. Tag mode also returns posts
+  that only mention the word, so request `topic_tag`: a tagged hit has it, an
+  untagged mention does not.
 - Accept ISO dates and convert them to Unix time. Validate `since` ≥ 1688540400,
   `since` < `until` and `until` ≤ now.
 - Return one page per call. Fetch the next one only when the caller passes
   `after`, never automatically, since it may count against the quota.
 - Output: list of `{id, username, text, timestamp, permalink, media_type,
-  is_reply, is_quote_post, has_replies}` plus a `meta` block: `scope`
+  topic_tag, is_reply, is_quote_post, has_replies}` plus a `meta` block: `scope`
   (`own_posts` | `public`), `quota_used_24h`, `possibly_filtered` (true on
   an empty result). Include an `after` cursor only when the response has
   `paging.next`.

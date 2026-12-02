@@ -14,6 +14,7 @@ const FIELDS = [
   'timestamp',
   'permalink',
   'media_type',
+  'topic_tag',
   'is_reply',
   'is_quote_post',
   'has_replies',
@@ -21,7 +22,7 @@ const FIELDS = [
 
 export const searchPostsSchema = z.object({
   query: z.string().trim().min(1).describe('Keyword(s) to search for, or a topic tag when mode is "tag" (with or without a leading #)'),
-  mode: z.enum(['keyword', 'tag']).default('keyword').describe('Search post text ("keyword") or topic tags ("tag"). "tag" can also return posts that only mention the tag (seen on own posts, untested on public posts).'),
+  mode: z.enum(['keyword', 'tag']).default('keyword').describe('Search post text ("keyword") or topic tags ("tag"). "tag" also returns posts that only mention the word (seen on own posts, untested on public posts): a post with the tag has topic_tag, one without topic_tag only mentions it.'),
   sort: z.enum(['top', 'recent']).default('top').describe('Most popular or most recent first'),
   media_type: z.enum(['text', 'image', 'video']).optional().describe('Only posts of this type. Omit for all.'),
   since: dateSchema
