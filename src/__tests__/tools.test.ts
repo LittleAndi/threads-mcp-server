@@ -14,10 +14,10 @@ import {
   getRepliesTool,
 } from '../tools/index.js';
 import { parseTimeRange } from '../time-range.js';
-import accountInsightsFixture from './fixtures/account-insights-response.json';
-import postInsightsFixture from './fixtures/post-insights-response.json';
-import postsPageFixture from './fixtures/posts-page-response.json';
-import repliesPageFixture from './fixtures/replies-page-response.json';
+import accountInsightsFixture from './fixtures/account-insights-response.json' with { type: 'json' };
+import postInsightsFixture from './fixtures/post-insights-response.json' with { type: 'json' };
+import postsPageFixture from './fixtures/posts-page-response.json' with { type: 'json' };
+import repliesPageFixture from './fixtures/replies-page-response.json' with { type: 'json' };
 
 const TOKEN = 'TEST-TOKEN-123456';
 const POST_ID = '10000000000000001';

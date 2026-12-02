@@ -2,7 +2,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { threadsGet, stripPagingUrls, ThreadsClientError } from '../threads-client.js';
-import postsPageFixture from './fixtures/posts-page-response.json';
+import postsPageFixture from './fixtures/posts-page-response.json' with { type: 'json' };
 
 const TOKEN = 'TEST-TOKEN-123456';
 
