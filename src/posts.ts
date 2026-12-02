@@ -19,6 +19,7 @@ export const afterSchema = z
   .optional()
   .describe('Cursor for the next page: the "after" value of a previous result from this tool with the same inputs');
 
+/** Also sent to `/keyword_search` by search_posts: add only fields verified there too (docs/threads-api.md). */
 const BASIC_FIELDS = [
   'id',
   'username',

@@ -68,8 +68,8 @@ fetching a search hit with `get_post`.
 - In tag mode, strip leading `#` characters and whitespace, and reject a query
   with nothing left: a query with a leading `#` returns nothing (see the API
   notes). Keyword mode sends the query as typed. Tag mode also returns posts
-  that only mention the word, so request `topic_tag`: a tagged hit has it, an
-  untagged mention does not.
+  that only mention the word, so request `topic_tag`: a post is tagged with the
+  query only when its `topic_tag` equals it (case-insensitive).
 - Accept ISO dates and convert them to Unix time. Validate `since` ≥ 1688540400,
   `since` < `until` and `until` ≤ now.
 - Return one page per call. Fetch the next one only when the caller passes
