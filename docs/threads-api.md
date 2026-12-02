@@ -321,8 +321,33 @@ Endpoints verified against the official docs on 2026-11-24. See
   followers; needs one `breakdown`: `country`, `city`, `age` or `gender`).
   `since`/`until` must be on or after 1712991600. `followers_count` and
   `follower_demographics` do not support `since`/`until`. If both are
-  omitted, the range is yesterday through today. The page lists no split
-  between follower and non-follower views.
+  omitted, the range is yesterday through today.
+- **Metric names and the follower split, checked 2026-12-02**
+  ([#3](https://github.com/LittleAndi/threads-mcp-server/issues/3)). We read
+  the [Insights guide](https://developers.facebook.com/documentation/threads/insights),
+  the [Insights reference](https://developers.facebook.com/documentation/threads/reference/insights)
+  and the [Changelog](https://developers.facebook.com/documentation/threads/changelog)
+  through the `meta_devtools` MCP.
+  - The `metric` values the Reference accepts are exactly the lists above.
+    Media: `views`, `likes`, `replies`, `reposts`, `quotes`, `shares`.
+    User: `views`, `likes`, `replies`, `reposts`, `quotes`, `clicks`,
+    `followers_count`, `follower_demographics`. The Guide lists the same
+    names. Responses use the same names in `name`; only the `id` differs
+    (see [Live response shapes](#live-response-shapes)).
+  - **No follower vs non-follower split.** Neither page has a metric, a
+    `breakdown` value or a parameter that splits views (or anything else) by
+    followers and non-followers. The only `breakdown` is on
+    `follower_demographics` (`country`, `city`, `age`, `gender`), and it
+    describes followers, not who viewed. The Changelog has no entry adding
+    such a split, so the API does not offer one.
+  - Changelog history: user insights launched 2024-04-26, `shares` was
+    added 2024-10-28 and `clicks` 2025-07-02. Profiles without a linked
+    Instagram account could not get `followers_count` or
+    `follower_demographics` from 2025-09-23 until 2026-01-30, when they could.
+  - Small differences between the pages: the Reference does not list the
+    `breakdown` parameter and only says `follower_demographics` ignores
+    `since`/`until`; the Guide says it for `followers_count` too, which
+    matches what we saw live.
 - `GET /{media-id}/replies`: top-level replies only. `GET /{media-id}/conversation`:
   all replies flattened, root posts only. Both paginated, with a `reverse`
   parameter (default `true`)
