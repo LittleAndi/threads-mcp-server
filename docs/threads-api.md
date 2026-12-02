@@ -189,7 +189,7 @@ Drafts for the submission are in [app-review/](app-review/README.md).
 | `since` / `until` | Unix ts or strtotime string. `since` ≥ 1688540400, `until` ≤ now |
 | `limit` | Default 25, max 100 |
 | `author_username` | Exact match, no `@` |
-| `fields` | e.g. `id,text,media_type,permalink,timestamp,username,has_replies,is_quote_post,is_reply`. `topic_tag` also works (live). |
+| `fields` | e.g. `id,text,media_type,permalink,timestamp,username,has_replies,is_quote_post,is_reply,topic_tag` (`topic_tag` verified live) |
 
 - `owner` is never returned. No engagement counts in search results.
 - Sensitive or offensive keywords return an **empty array**. Report that

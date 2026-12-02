@@ -1,24 +1,10 @@
 import { z } from 'zod';
 import { loadSearchScope } from '../config.js';
-import { limitSchema, toPostPage, type RawPage } from '../posts.js';
+import { limitSchema, POST_FIELDS, toPostPage, type RawPage } from '../posts.js';
 import { safeErrorMessage } from '../redact.js';
 import { readSearchUsage, recordSearch } from '../search-quota.js';
 import { threadsGet, ThreadsClientError } from '../threads-client.js';
 import { dateSchema, EARLIEST_POST_TIME, parseTimeRange } from '../time-range.js';
-
-/** The fields the API notes list for keyword search */
-const FIELDS = [
-  'id',
-  'username',
-  'text',
-  'timestamp',
-  'permalink',
-  'media_type',
-  'topic_tag',
-  'is_reply',
-  'is_quote_post',
-  'has_replies',
-] as const;
 
 export const searchPostsSchema = z.object({
   query: z.string().trim().min(1).describe('Keyword(s) to search for, or a topic tag when mode is "tag" (with or without a leading #)'),
@@ -67,7 +53,8 @@ export async function searchPostsTool(input: SearchPostsInput) {
     author_username: input.author?.replace(/^@/, ''),
     limit: input.limit,
     after: input.after,
-    fields: FIELDS.join(','),
+    // The same fields as the other post lists, topic_tag included (verified live for search)
+    fields: POST_FIELDS,
   });
   const { posts, after, skipped = 0 } = toPostPage(page);
   const isEmpty = posts.length + skipped === 0;
