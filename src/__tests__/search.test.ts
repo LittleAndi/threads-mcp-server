@@ -72,7 +72,7 @@ describe('search tools', () => {
       author_username: 'some.user_1',
       limit: '2',
       after: 'CURSOR_0',
-      fields: 'id,username,text,timestamp,permalink,media_type,is_reply,is_quote_post,has_replies',
+      fields: 'id,username,text,timestamp,permalink,media_type,topic_tag,is_reply,is_quote_post,has_replies',
     });
   });
 
