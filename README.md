@@ -4,7 +4,7 @@
 
 Read-only MCP server for the [Meta Threads API](https://developers.facebook.com/documentation/threads): search posts, look up profiles, and read your own posts, replies and insights.
 
-> **Status: v0.1.0.** All nine tools were tested against the live Threads API on 2026-12-02 with the maintainer's own account, using a Meta app in development mode that has not been through App Review. See [docs/design.md](docs/design.md) for the design.
+> **Status:** all nine tools were tested against the live Threads API on 2026-12-02 with the maintainer's own account, using a Meta app in development mode that has not been through App Review. See [docs/design.md](docs/design.md) for the design.
 
 ## Read this first: App Review limits what search can see
 
@@ -62,7 +62,7 @@ The app can stay in development mode. That is enough for everything in the "Befo
 
 ### 2. Get a long-lived access token
 
-Tokens come from the [Threads OAuth flow](https://developers.facebook.com/documentation/threads/get-started/get-access-tokens-and-permissions). Run these steps yourself, on your own machine. The commands include the app secret and the token, so they end up in your shell history: clear it afterwards, or put the values in shell variables first.
+Tokens come from the [Threads OAuth flow](https://developers.facebook.com/documentation/threads/get-started/get-access-tokens-and-permissions). Run these steps yourself, on your own machine. The commands include the app secret and the token, so they end up in your shell history and are visible to other users of the machine while curl runs: clear the history afterwards, and do not run them on a shared machine.
 
 1. Open this URL in a browser while signed in to Threads, with your own app ID and redirect URI:
 
@@ -75,11 +75,11 @@ Tokens come from the [Threads OAuth flow](https://developers.facebook.com/docume
 
    ```bash
    curl -X POST https://graph.threads.com/oauth/access_token \
-     -F client_id=<THREADS_APP_ID> \
-     -F client_secret=<THREADS_APP_SECRET> \
-     -F grant_type=authorization_code \
-     -F redirect_uri=<REDIRECT_URI> \
-     -F code=<CODE>
+     --form-string client_id=<THREADS_APP_ID> \
+     --form-string client_secret=<THREADS_APP_SECRET> \
+     --form-string grant_type=authorization_code \
+     --form-string redirect_uri=<REDIRECT_URI> \
+     --form-string code=<CODE>
    ```
 
 4. Exchange the short-lived token for a [long-lived one](https://developers.facebook.com/documentation/threads/get-started/long-lived-tokens) (valid 60 days) before it expires:
@@ -105,7 +105,13 @@ The token is tied to this app and this Threads account. Never commit it or paste
    ```
 
 2. Copy `.env.example` to `.env` and fill in the values, or set them in your MCP client's config. The server reads `.env` from the project folder, not from the working directory. Keep `.env` out of version control.
-3. Add the server to your MCP client. For Claude Code, in `~/.claude/settings.json`:
+3. Add the server to your MCP client. For Claude Code:
+
+   ```bash
+   claude mcp add threads -- node /path/to/threads-mcp-server/dist/index.js
+   ```
+
+   Other clients take a block like this in their MCP config:
 
    ```json
    {
@@ -167,7 +173,7 @@ Input: { "post_id": "<id>", "depth": "all" }
 
 ```
 Tool: get_account_insights
-Input: { "since": "2026-11-01", "until": "2026-11-30" }
+Input: { "since": "2026-11-01", "until": "2026-12-01" }
 ```
 
 ### Find my posts about MCP
